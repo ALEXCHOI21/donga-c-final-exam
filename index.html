@@ -81,6 +81,10 @@
         ✍️ <span>실전 모의평가 (4지선다 20제)</span>
         <span id="quizBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">0/20</span>
       </button>
+      <button onclick="switchTab('tab-past2025')" id="btn-tab-past2025" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
+        🏆 <span>2025 기출문제 완벽분석 (25제)</span>
+        <span id="pastBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300">0/25</span>
+      </button>
       <button onclick="switchTab('tab-tables')" id="btn-tab-tables" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
         📊 <span>기말 직전 암기 총정리표</span>
       </button>
@@ -568,6 +572,35 @@
 
       <!-- Quiz Questions Container -->
       <div id="quizContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB: 2025 PAST EXAM -->
+    <section id="tab-past2025" class="tab-content space-y-6 hidden">
+      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">실제 기출 원안</span>
+            <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">2025학년도 2학기 1학년 기말고사 (선택형 25문항)</span>
+          </div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <span>🏆</span> 2025 기말고사 기출문제 완벽 분석 & 실전 풀이
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">
+            5개의 핵심 C 프로그램 지문과 25개 문항을 직접 풀어보고, 행별 변수 추적 및 2진수/ASCII 해설을 확인하세요.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
+            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">기출 점수</div>
+            <div id="pastScoreDisplay" class="text-xl font-black text-amber-400 font-mono">0 / 25</div>
+          </div>
+          <button onclick="resetPastQuiz()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 transition">
+            🔄 다시 풀기
+          </button>
+        </div>
+      </div>
+
+      <div id="pastQuizContainer" class="space-y-8"></div>
     </section>
 
     <!-- TAB 5: TABLES -->
@@ -1090,6 +1123,7 @@
         icon.textContent = "🎓";
       }
       renderQuiz();
+      renderPastQuiz();
     }
 
     // Tab Switching
@@ -1125,9 +1159,252 @@
       });
     }
 
+    // 2025 Past Exam Data (5 Code Blocks, 25 Questions)
+    const pastExamBlocks = [
+      {
+        blockId: 1,
+        title: "[1 ~ 6번] 기본 연산, 증감 연산자(++ / --), printf 자릿수 서식(%5d, %5.1f)",
+        code: `01 #include<stdio.h>
+02 void main()
+03 {
+04     int a = 2, b = 3, c = 234, d, e;
+05     float f = 2.36;
+06     d = a + b;
+07     printf("%d\\n", d);
+08     e = 7 - d;
+09     printf("%d\\n", e);
+10     a = ++b;
+11     printf("%d\\n", a);
+12     e = a--;
+13     printf("%d\\n", e);
+14     printf("%5d\\n", c);
+15     printf("%5.1f\\n", f);
+16 }`,
+        keyTip: "핵심 포인트: 전위(++b)는 먼저 증가 후 대입, 후위(a--)는 먼저 대입 후 감소! %5d는 5칸 오른쪽 정렬(앞 2칸 공백), %5.1f는 소수 첫째 자리까지(둘째 자리에서 반올림하여 2.4, 앞 2칸 공백).",
+        questions: [
+          { id: 1, q: "1. 07번 행의 실행 결과로 알맞은 것은? [3점]", opts: ["2", "3", "4", "5", "6"], ans: 4, exp: "a=2, b=3이므로 d = 2 + 3 = 5가 출력됩니다." },
+          { id: 2, q: "2. 09번 행의 실행 결과로 알맞은 것은? [3점]", opts: ["1", "2", "3", "4", "5"], ans: 2, exp: "d=5이므로 e = 7 - 5 = 2가 출력됩니다." },
+          { id: 3, q: "3. 11번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["1", "2", "3", "4", "5"], ans: 4, exp: "b=3에서 전위 증가(++b)가 먼저 실행되어 b=4가 되고, 그 값이 a에 대입되므로 4가 출력됩니다." },
+          { id: 4, q: "4. 13번 행의 실행 결과로 알맞은 것은? [5점]", opts: ["0", "1", "2", "3", "4"], ans: 5, exp: "a=4 상태에서 후위 감소(a--)이므로 e에 4가 먼저 대입된 후 a가 3이 됩니다. 따라서 e는 4가 출력됩니다." },
+          { id: 5, q: "5. 14번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [3.5점]", opts: ["234", "□234", "□□234", "234□□", "203040"], ans: 3, exp: "%5d는 전체 5칸을 확보하고 오른쪽 정렬하므로 234 앞에 공백 2칸(□□234)이 출력됩니다." },
+          { id: 6, q: "6. 15번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [5점]", opts: ["□2.36", "2.36□", "□2.4", "□□2.4", "2.4□□"], ans: 4, exp: "%5.1f는 5칸 확보 후 소수 첫째 자리까지 출력합니다. 2.36을 반올림하면 2.4(3칸 차지)이므로 앞에 공백 2칸(□□2.4)이 붙습니다." }
+        ]
+      },
+      {
+        blockId: 2,
+        title: "[7 ~ 11번] 복합 대입 연산자(+=, *=, -=)와 관계·논리 연산자 우선순위",
+        code: `01 #include<stdio.h>
+02 void main()
+03 {
+04     int a = 3, b = 4, c = 5, d = 4, f = 2;
+05     b += c;
+06     printf("%d\\n", b);
+07     c *= a + d;
+08     printf("%d\\n", c);
+09     d -= a;
+10     printf("%d\\n", d);
+11     b = a > d;
+12     printf("%d\\n", b);
+13     d = (a<f) || (a<f && a!=f) > (a>f);
+14     printf("%d\\n", d);
+15 }`,
+        keyTip: "핵심 포인트: c *= a + d는 c = c * (a + d)와 같습니다! 또한 13번 행에서 관계(>)가 논리(||)보다 우선순위가 높으므로 (a<f && a!=f) > (a>f)를 먼저 계산합니다.",
+        questions: [
+          { id: 7, q: "7. 06번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["3", "6", "9", "12", "15"], ans: 3, exp: "b += c는 b = b + c = 4 + 5 = 9입니다." },
+          { id: 8, q: "8. 08번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["15", "20", "25", "30", "35"], ans: 5, exp: "c *= a + d는 c = c * (a + d) = 5 * (3 + 4) = 5 * 7 = 35입니다." },
+          { id: 9, q: "9. 10번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["1", "2", "3", "4", "5"], ans: 1, exp: "d -= a는 d = d - a = 4 - 3 = 1입니다." },
+          { id: 10, q: "10. 12번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["0", "1", "2", "3", "4"], ans: 2, exp: "a=3, d=1이므로 a > d (3 > 1)는 참(1)입니다." },
+          { id: 11, q: "11. 14번 행의 실행 결과로 알맞은 것은? [5점]", opts: ["0", "1", "2", "3", "4"], ans: 1, exp: "a=3, f=2이므로 (a<f)는 0, (a<f && a!=f)는 0, (a>f)는 1입니다. 따라서 0 || (0 > 1) = 0 || 0 = 0입니다." }
+        ]
+      },
+      {
+        blockId: 3,
+        title: "[12 ~ 16번] 문자형(char)과 ASCII 코드 변환 출력 (%c vs %d)",
+        code: `01 #include<stdio.h>
+02 void main()
+03 {
+04     char a = 'A', b = 'B';
+05     int c = 69, d = 70, e;
+06     e = c + 3;
+07     printf("%c %c\\n", c, d);
+08     printf("%d %d\\n", a, b);
+09     printf("%c %d\\n", b, d);
+10     printf("%c\\n", e);
+11     printf("%d\\n", e - 5);
+12 }`,
+        keyTip: "ASCII 코드표: 65='A', 66='B', 67='C', 68='D', 69='E', 70='F', 71='G', 72='H'. %c는 문자로, %d는 10진수 정수로 출력합니다.",
+        questions: [
+          { id: 12, q: "12. 07번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["C F", "D F", "E F", "F F", "G F"], ans: 3, exp: "c=69('E'), d=70('F')를 %c로 출력하므로 E F가 출력됩니다." },
+          { id: 13, q: "13. 08번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["65 65", "65 66", "66 66", "66 67", "67 67"], ans: 2, exp: "a='A'(65), b='B'(66)를 %d로 출력하므로 65 66이 출력됩니다." },
+          { id: 14, q: "14. 09번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["A 68", "A 69", "A 70", "B 69", "B 70"], ans: 5, exp: "b='B'(%c)와 d=70(%d)이므로 B 70이 출력됩니다." },
+          { id: 15, q: "15. 10번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["C", "D", "E", "F", "H"], ans: 5, exp: "e = c + 3 = 69 + 3 = 72이며, ASCII 72는 문자 'H'입니다." },
+          { id: 16, q: "16. 11번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["67", "68", "69", "70", "71"], ans: 1, exp: "e=72이므로 e - 5 = 67이 출력됩니다." }
+        ]
+      },
+      {
+        blockId: 4,
+        title: "[17 ~ 21번] 비트 논리 연산자(|, ^, &) 및 시프트 연산자(>>, <<)",
+        code: `01 #include<stdio.h>
+02 void main()
+03 {
+04     int a, b, c;
+05     a = 5;  // 2진수: 0101
+06     b = 7;  // 2진수: 0111
+07     c = 9;  // 2진수: 1001
+08     int d, e, f;
+09     d = a | b;
+10     printf("%d\\n", d);
+11     e = b ^ c;
+12     printf("%d\\n", e);
+13     f = a & c;
+14     printf("%d\\n", f);
+15     a = a >> 2;
+16     printf("%d\\n", a);
+17     b = b << 1;
+18     printf("%d\\n", b);
+19 }`,
+        keyTip: "2진수 변환: 5=0101₂, 7=0111₂, 9=1001₂. |(OR: 하나라도 1이면 1), ^(XOR: 서로 다르면 1), &(AND: 둘 다 1이면 1), >>2(오른쪽 2칸 이동=4로 나눈 몫), <<1(왼쪽 1칸 이동=2배).",
+        questions: [
+          { id: 17, q: "17. 10번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["3", "5", "7", "9", "12"], ans: 3, exp: "0101 | 0111 = 0111₂ = 7입니다." },
+          { id: 18, q: "18. 12번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["8", "10", "12", "14", "16"], ans: 4, exp: "0111 ^ 1001 = 1110₂ = 8+4+2 = 14입니다." },
+          { id: 19, q: "19. 14번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["1", "2", "3", "4", "5"], ans: 1, exp: "0101 & 1001 = 0001₂ = 1입니다." },
+          { id: 20, q: "20. 16번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["0", "1", "2", "3", "4"], ans: 2, exp: "5(0101₂)를 오른쪽으로 2비트 시프트하면 0001₂ = 1입니다. (5 / 4 = 1)" },
+          { id: 21, q: "21. 18번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["12", "13", "14", "15", "16"], ans: 3, exp: "7(0111₂)을 왼쪽으로 1비트 시프트하면 1110₂ = 14입니다. (7 * 2 = 14)" }
+        ]
+      },
+      {
+        blockId: 5,
+        title: "[22 ~ 25번] for문 + continue + break + 사용자 정의 함수(hap) 종합 추적",
+        code: `01 #include<stdio.h>
+02 int hap(int, int);
+03 int a, b;
+04 void main()
+05 {
+06     a = 2, b = 5;
+07     int count = 0, sum = 0;
+08     for (a = 2; a < 10; a = a + 2)
+09     {
+10         if (a % 4 == 0) { continue; }
+11         sum = sum + a;
+12         count = count + 1;
+13         if (sum > 7) { break; }
+14     }
+15     printf("%d\\n", count);
+16     printf("%d\\n", sum);
+17     printf("%d\\n", a);
+18     b = hap(a, count);
+19     printf("%d\\n", b);
+20 }
+21 int hap(int c, int d)
+22 {
+23     c = c + d + 2;
+24     return(c);
+25 }`,
+        keyTip: "루프 추적: a=2 → sum=2, count=1 | a=4 → 4%4==0이므로 continue(건너뜀) | a=6 → sum=2+6=8, count=2 → sum>7(8>7) 참이므로 break(즉시 탈출! a=6 유지).",
+        questions: [
+          { id: 22, q: "22. 21번 행(count 출력)의 실행 결과로 알맞은 것은? [4점]", opts: ["2", "4", "6", "8", "10"], ans: 1, exp: "a=2일 때 count=1, a=4는 continue로 건너뛰고, a=6일 때 count=2가 된 후 break로 탈출하므로 2입니다." },
+          { id: 23, q: "23. 22번 행(sum 출력)의 실행 결과로 알맞은 것은? [5점]", opts: ["2", "4", "6", "8", "10"], ans: 4, exp: "a=2일 때 sum=2, a=6일 때 sum=2+6=8이 되어 sum>7 조건으로 탈출하므로 8입니다." },
+          { id: 24, q: "24. 23번 행(a 출력)의 실행 결과로 알맞은 것은? [4점]", opts: ["2", "4", "6", "8", "10"], ans: 3, exp: "a=6일 때 break로 루프를 즉시 빠져나오므로 증감식(a=a+2)을 거치지 않고 a는 6 그대로입니다." },
+          { id: 25, q: "25. 25번 행(b 출력)의 실행 결과로 알맞은 것은? [5점]", opts: ["4", "6", "8", "10", "12"], ans: 4, exp: "hap(a, count) = hap(6, 2) 호출 → c = 6 + 2 + 2 = 10을 반환하므로 b는 10이 출력됩니다." }
+        ]
+      }
+    ];
+
+    let pastAnswers = {};
+
+    function renderPastQuiz() {
+      const container = document.getElementById('pastQuizContainer');
+      if (!container) return;
+      container.innerHTML = pastExamBlocks.map(block => {
+        const questionsHtml = block.questions.map(q => {
+          const userAns = pastAnswers[q.id];
+          const isAnswered = userAns !== undefined;
+          const isCorrect = isAnswered && userAns === q.ans;
+          const showSol = teacherMode || isAnswered;
+
+          let cardClass = "quiz-card bg-[var(--background,#0f172a)]/60 border border-[var(--card-border,#334155)] rounded-xl p-4 space-y-3 transition-all";
+          if (isAnswered) cardClass += isCorrect ? " correct" : " incorrect";
+
+          return `
+            <div class="${cardClass}">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-amber-300">${q.q}</span>
+                ${isAnswered ? (isCorrect ? '<span class="text-emerald-400 font-bold shrink-0">⭕ 정답</span>' : '<span class="text-red-400 font-bold shrink-0">❌ 오답</span>') : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                ${q.opts.map((opt, idx) => {
+                  const num = idx + 1;
+                  let btnClass = "text-left text-xs p-2 rounded-lg border transition-all flex items-center gap-1.5 ";
+                  if (showSol && num === q.ans) {
+                    btnClass += "bg-emerald-500/20 text-emerald-300 border-emerald-500 font-bold";
+                  } else if (userAns === num) {
+                    btnClass += "bg-red-500/20 text-red-300 border-red-500 font-bold";
+                  } else {
+                    btnClass += "bg-[var(--card,#1e293b)] hover:bg-slate-700/60 border-[var(--card-border,#334155)] text-[var(--muted-foreground,#94a3b8)]";
+                  }
+                  return `
+                    <button onclick="selectPastOption(${q.id}, ${num})" class="${btnClass}">
+                      <span class="w-4 h-4 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-mono shrink-0">${num}</span>
+                      <span class="font-mono">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700 text-[11px] text-[var(--muted-foreground,#94a3b8)] ${showSol ? '' : 'hidden'}">
+                <strong class="text-emerald-400">💡 정답: ${q.ans}번 (${q.opts[q.ans - 1]})</strong> — ${q.exp}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4 shadow-lg">
+            <h3 class="text-sm font-bold text-blue-300 border-b border-[var(--card-border,#334155)] pb-2">${block.title}</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 space-y-3">
+                <pre class="p-3.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">${block.code}</pre>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
+                  <strong>📌 핵심 분석:</strong> ${block.keyTip}
+                </div>
+              </div>
+              <div class="lg:col-span-7 space-y-3">
+                ${questionsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPastOption(qId, optNum) {
+      pastAnswers[qId] = optNum;
+      updatePastScore();
+      renderPastQuiz();
+    }
+
+    function updatePastScore() {
+      let score = 0;
+      let answered = 0;
+      pastExamBlocks.forEach(b => b.questions.forEach(q => {
+        if (pastAnswers[q.id] !== undefined) {
+          answered++;
+          if (pastAnswers[q.id] === q.ans) score++;
+        }
+      }));
+      document.getElementById('pastScoreDisplay').textContent = `${score} / 25`;
+      document.getElementById('pastBadge').textContent = `${answered}/25`;
+    }
+
+    function resetPastQuiz() {
+      pastAnswers = {};
+      updatePastScore();
+      renderPastQuiz();
+    }
+
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
       renderQuiz();
+      renderPastQuiz();
     });
   </script>
 </body>
