@@ -3,17 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[동아마이스터고] C 프로그래밍 기말고사 전범위 총정리 (1p ~ 134p)</title>
+  <title>[동아마이스터고] 2025 C 프로그래밍 기말고사 기출문제 완벽분석 (25제)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    html { scroll-behavior: smooth; }
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; color: black !important; }
       .page-break { page-break-before: always; }
+      pre { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
     }
     .quiz-card.correct { border-color: #10B981 !important; background-color: rgba(16, 185, 129, 0.08) !important; }
     .quiz-card.incorrect { border-color: #EF4444 !important; background-color: rgba(239, 68, 68, 0.08) !important; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .char-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.35rem;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.85);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .char-box + .char-box { border-left: none; }
+    .char-box.space-cell { color: #64748b; background: rgba(30, 41, 59, 0.5); }
+    .bit-table { border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .bit-table th, .bit-table td { border: 1px solid #334155; padding: 3px 7px; text-align: center; }
+    .trace-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    .trace-table th, .trace-table td { border: 1px solid #334155; padding: 4px 6px; text-align: center; }
+    .trace-table th { background: rgba(15, 23, 42, 0.85); color: #93c5fd; font-weight: 700; }
   </style>
 </head>
 <body class="bg-[var(--background,#0f172a)] text-[var(--foreground,#f8fafc)] antialiased min-h-screen p-3 md:p-6">
@@ -23,1147 +45,105 @@
 
     <!-- Header Section -->
     <header class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 md:p-8 shadow-xl">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--card-border,#334155)] pb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--card-border,#334155)] pb-5">
         <div>
-          <div class="flex items-center gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">동아마이스터고등학교</span>
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">기말고사 4지선다형 완벽대비</span>
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30">1p ~ 134p 전범위</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">2025학년도 2학기 1학년 기말고사</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">선택형 25문항 · 100점 만점</span>
           </div>
           <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-[var(--foreground,#f8fafc)]">
-            C 프로그래밍 기말고사 핵심 총정리 & 실전 모의평가
+            🏆 2025 기출문제 완벽분석 (25제)
           </h1>
           <p class="text-sm text-[var(--muted-foreground,#94a3b8)] mt-1.5">
-            교과서 핵심 개념 · 4지선다형 기출 함정 포인트 · 인터랙티브 문제 풀이 및 교사용 리뷰 시스템
+            5개의 핵심 C 프로그램 지문과 25개 문항에 대한 행별 변수 추적 · 연산자 우선순위 · ASCII/2진수 변환 · 오답 함정 완벽 해설
           </p>
         </div>
-        
+
         <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
           <button id="toggleTeacherMode" onclick="toggleTeacherMode()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow flex items-center gap-1.5">
-            <span id="teacherIcon">🎓</span> <span id="teacherText">교사 강의 모드 (정답 공개)</span>
+            <span id="teacherIcon">🎓</span> <span id="teacherText">교사 강의 모드 (전체 해설 공개)</span>
+          </button>
+          <button onclick="resetPastQuiz()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 transition flex items-center gap-1.5">
+            🔄 다시 풀기
           </button>
           <button onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[var(--background,#0f172a)] hover:bg-slate-700 border border-[var(--card-border,#334155)] transition flex items-center gap-1.5">
-            🖨️ 인쇄 / PDF 저장
+            🖨️ 인쇄 / PDF
           </button>
         </div>
       </div>
 
-      <!-- Quick Nav Search & Filter Bar -->
-      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
-        <div class="relative w-full sm:w-96">
-          <input type="text" id="searchInput" oninput="handleSearch()" placeholder="키워드 검색 (예: switch, while, 증감, printf, 순서도...)" 
-            class="w-full px-3.5 py-2 text-xs rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] focus:outline-none focus:border-blue-500 text-[var(--foreground,#f8fafc)] placeholder-[var(--placeholder,#64748b)]">
-          <span class="absolute right-3 top-2.5 text-xs text-[var(--muted-foreground,#94a3b8)]">🔍</span>
+      <!-- Score Summary & Quick Jump Bar -->
+      <div class="mt-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <!-- Quick Jump Links -->
+        <div class="flex flex-wrap items-center gap-1.5 no-print">
+          <span class="text-[11px] font-semibold text-[var(--muted-foreground,#94a3b8)] mr-1">바로가기:</span>
+          <a href="#block-1" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-blue-600/30 border border-[var(--card-border,#334155)] text-blue-300 transition">1~6번 기본·증감·서식</a>
+          <a href="#block-2" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-blue-600/30 border border-[var(--card-border,#334155)] text-blue-300 transition">7~11번 복합대입·논리</a>
+          <a href="#block-3" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-blue-600/30 border border-[var(--card-border,#334155)] text-blue-300 transition">12~16번 ASCII·문자</a>
+          <a href="#block-4" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-blue-600/30 border border-[var(--card-border,#334155)] text-blue-300 transition">17~21번 비트·시프트</a>
+          <a href="#block-5" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-blue-600/30 border border-[var(--card-border,#334155)] text-blue-300 transition">22~25번 반복·함수</a>
         </div>
-        <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground,#94a3b8)]">
-          <span>시험 범위:</span>
-          <span class="font-mono text-blue-400 font-bold">1p ~ 134p</span>
-          <span class="mx-1">•</span>
-          <span>출제 문항:</span>
-          <span class="font-mono text-emerald-400 font-bold">4지선다형 객관식</span>
+
+        <!-- Score Counters -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3.5 py-1.5 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
+            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">풀이 진행</div>
+            <div id="pastProgressDisplay" class="text-sm font-black text-blue-400 font-mono">0 / 25</div>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
+            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">정답 문항</div>
+            <div id="pastScoreDisplay" class="text-sm font-black text-amber-400 font-mono">0 / 25</div>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
+            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">환산 점수</div>
+            <div id="pastPointsDisplay" class="text-sm font-black text-emerald-400 font-mono">0.0 / 100점</div>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Tab Bar -->
-    <nav class="flex overflow-x-auto gap-2 border-b border-[var(--card-border,#334155)] pb-1 no-print">
-      <button onclick="switchTab('tab-overview')" id="btn-tab-overview" class="tab-btn px-4 py-2.5 text-xs font-bold rounded-xl border transition-all bg-blue-600 text-white border-blue-500 shadow-sm flex items-center gap-1.5">
-        🧭 <span>전체 개요 & 출제맵</span>
-      </button>
-      <button onclick="switchTab('tab-part1')" id="btn-tab-part1" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
-        📘 <span>PART 01. 프로그래밍 개요 (10p~49p)</span>
-      </button>
-      <button onclick="switchTab('tab-part2')" id="btn-tab-part2" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
-        💻 <span>PART 02. C 프로그래밍 기초 (50p~134p)</span>
-      </button>
-      <button onclick="switchTab('tab-quiz')" id="btn-tab-quiz" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
-        ✍️ <span>실전 모의평가 (4지선다 20제)</span>
-        <span id="quizBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">0/20</span>
-      </button>
-      <button onclick="switchTab('tab-past2025')" id="btn-tab-past2025" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
-        🏆 <span>2025 기출문제 완벽분석 (25제)</span>
-        <span id="pastBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300">0/25</span>
-      </button>
-      <button onclick="switchTab('tab-tables')" id="btn-tab-tables" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-xl border border-transparent hover:bg-[var(--card,#1e293b)] text-[var(--muted-foreground,#94a3b8)] transition-all flex items-center gap-1.5">
-        📊 <span>기말 직전 암기 총정리표</span>
-      </button>
-    </nav>
-
-    <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-xl p-4">
-          <div class="text-xs text-[var(--muted-foreground,#94a3b8)] font-semibold">총 학습 범위</div>
-          <div class="text-2xl font-black text-blue-400 mt-1">1p ~ 134p</div>
-          <div class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">총 8개 챕터 (개요~제어문)</div>
-        </div>
-        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-xl p-4">
-          <div class="text-xs text-[var(--muted-foreground,#94a3b8)] font-semibold">평가 문항 유형</div>
-          <div class="text-2xl font-black text-emerald-400 mt-1">4지선다형</div>
-          <div class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">단원평가·기출 변형 객관식</div>
-        </div>
-        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-xl p-4">
-          <div class="text-xs text-[var(--muted-foreground,#94a3b8)] font-semibold">최대 배점 영역</div>
-          <div class="text-2xl font-black text-amber-400 mt-1">제어문 & 연산자</div>
-          <div class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">루프 최종값, 증감 연산자</div>
-        </div>
-        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-xl p-4">
-          <div class="text-xs text-[var(--muted-foreground,#94a3b8)] font-semibold">모의평가 문항수</div>
-          <div class="text-2xl font-black text-purple-400 mt-1">20 문항</div>
-          <div class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">즉시 채점 & 상세 해설 제공</div>
-        </div>
+    <!-- Usage Tip Banner -->
+    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl px-4 py-3 text-xs text-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+      <div>
+        <strong>💡 학습 방법:</strong> 각 문항의 보기를 클릭하면 즉시 채점되며 <strong>단계별 풀이 · 핵심 원리 · 오답 함정 분석</strong>이 펼쳐집니다. 풀지 않고 해설만 먼저 보려면 문항 우측의 <strong>📖 풀이 보기</strong> 또는 상단의 <strong>🎓 교사 강의 모드</strong>를 누르세요.
       </div>
+    </div>
 
-      <!-- Chapter Roadmap Card -->
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-6 space-y-4">
-        <h2 class="text-base font-bold flex items-center gap-2">
-          <span>🗺️</span> 기말고사 전범위 출제 맵 & 단원별 핵심 포인트
-        </h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Part 1 List -->
-          <div class="p-4 rounded-xl bg-[var(--background,#0f172a)]/60 border border-[var(--card-border,#334155)] space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-blue-400 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">PART 01. 프로그래밍의 개요</span>
-              <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">10p ~ 49p</span>
-            </div>
-            <ul class="text-xs space-y-2 text-[var(--muted-foreground,#94a3b8)]">
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 1. 언어 종류 (10p~18p):</span>
-                <span>저급(기계어, 어셈블리어) vs 고급(절차 지향 vs 객체 지향 언어 구분)</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 2. 작성 절차 (19p~24p):</span>
-                <span>문제분석$\rightarrow$설계$\rightarrow$순서도$\rightarrow$코딩$\rightarrow$번역$\rightarrow$실행$\rightarrow$평가. 컴파일러 vs 인터프리터</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 3. 알고리즘 (25p~34p):</span>
-                <span>5대 조건(입력, 출력, 명확성, 유한성, 유효성). 순서도 표준 기호(단말, 입출력, 처리, 판단)</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 4. 개발 환경 (35p~49p):</span>
-                <span>통합개발환경(IDE: 에디터+컴파일러+디버거), 빌드 순서(`.c` $\rightarrow$ `.obj` $\rightarrow$ `.exe`), 오류 3종</span>
-              </li>
-            </ul>
-          </div>
+    <!-- 2025 PAST EXAM SECTION -->
+    <main id="pastQuizContainer" class="space-y-8"></main>
 
-          <!-- Part 2 List -->
-          <div class="p-4 rounded-xl bg-[var(--background,#0f172a)]/60 border border-[var(--card-border,#334155)] space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">PART 02. C 프로그래밍의 기초</span>
-              <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">50p ~ 134p</span>
-            </div>
-            <ul class="text-xs space-y-2 text-[var(--muted-foreground,#94a3b8)]">
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 1. 변수와 자료형 (52p~78p):</span>
-                <span>C언어 역사, 식별자 명명 규칙(숫자 시작 불가, 예약어 불가), 기본 자료형 크기</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 2. 입출력 함수 (79p~92p):</span>
-                <span>printf 서식자(`%d`, `%f`, `%c`, `%s`), 자릿수 제어(`%.2f`), scanf_s 주소 연산자 `&`</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 3. 연산자 (93p~113p):</span>
-                <span>연산자 우선순위, 증감(전위 `++a` vs 후위 `a++`), 정수 나눗셈 `5/2=2`, `%` 규칙, 삼항 연산자</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="font-bold text-[var(--foreground,#f8fafc)]">Ch 4. 제어문 (114p~134p):</span>
-                <span>switch(실수 불가, break 누락), for 루프 탈출 후 변수값, do~while 무조건 1회 실행, continue</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: PART 1 -->
-    <section id="tab-part1" class="tab-content space-y-6 hidden">
-      <!-- Section Header -->
-      <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border,#334155)]">
-        <h2 class="text-lg font-bold text-blue-400 flex items-center gap-2">
-          <span>📘</span> PART 01. 프로그래밍의 개요 (10p ~ 49p)
-        </h2>
-        <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">교과서 Chapter 01 ~ Chapter 04</span>
-      </div>
-
-      <!-- Ch 1: 언어의 종류와 특징 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-blue-500/20 text-blue-300 font-mono">10p~18p</span>
-            CHAPTER 01. 프로그래밍 언어의 종류와 특징
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">출제 1순위: 언어 분류</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-blue-300">1. 저급 언어 vs 고급 언어</h4>
-            <p><strong class="text-[var(--foreground,#f8fafc)]">저급 언어:</strong> 하드웨어 중심, 빠른 실행 속도.</p>
-            <ul class="list-disc list-inside text-[var(--muted-foreground,#94a3b8)] space-y-1">
-              <li><strong class="text-[var(--foreground,#f8fafc)]">기계어:</strong> 0과 1의 2진수. 컴퓨터가 직접 실행 가능한 유일한 언어. 디버깅 극히 어려움.</li>
-              <li><strong class="text-[var(--foreground,#f8fafc)]">어셈블리어:</strong> 기계어를 사람이 읽을 수 있는 기호(니모닉)로 1:1 대응시킨 저급 언어.</li>
-            </ul>
-            <p><strong class="text-[var(--foreground,#f8fafc)]">고급 언어:</strong> 사람의 자연어/영어 중심. 배우기 쉽고 이식성 높음.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-purple-300">2. 절차 지향 vs 객체 지향 언어 (핵심 암기)</h4>
-            <p><strong class="text-[var(--foreground,#f8fafc)]">절차 지향:</strong> 실행 절차와 순서 중심.</p>
-            <div class="text-[11px] font-mono p-1.5 rounded bg-slate-800 text-blue-300">C, FORTRAN, COBOL, BASIC, Pascal, ALGOL</div>
-            <p><strong class="text-[var(--foreground,#f8fafc)]">객체 지향:</strong> 데이터(속성) + 함수(행위) = 객체(Object) 중심.</p>
-            <div class="text-[11px] font-mono p-1.5 rounded bg-slate-800 text-purple-300">C++, Java, Python, C#, Smalltalk, Simula, ADA</div>
-            <div class="text-[11px] text-amber-400">⚠️ 함정: C언어는 객체지향이 아니라 "절차 지향"입니다!</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 2: 프로그래밍의 절차 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-blue-500/20 text-blue-300 font-mono">19p~24p</span>
-            CHAPTER 02. 프로그래밍의 절차 및 번역기
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">출제: 순서배열 & 번역기비교</span>
-        </div>
-        <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)]">
-            <h4 class="font-bold text-emerald-400 mb-1.5">프로그래밍 7단계 순서 (20p ~ 21p)</h4>
-            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span class="px-2 py-1 rounded bg-slate-800">1. 문제 분석</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800">2. 입출력 설계</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800">3. 순서도 작성</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800 text-blue-300 font-bold">4. 코딩 (소스작성)</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800 text-purple-300 font-bold">5. 번역 & 디버깅</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800">6. 실행 & 테스트</span> $\rightarrow$
-              <span class="px-2 py-1 rounded bg-slate-800">7. 평가 & 문서화</span>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse border border-[var(--card-border,#334155)] text-[11px]">
-              <thead class="bg-slate-800/80 text-blue-300 font-bold">
-                <tr>
-                  <th class="p-2 border border-[var(--card-border,#334155)]">구분</th>
-                  <th class="p-2 border border-[var(--card-border,#334155)]">컴파일러 (Compiler)</th>
-                  <th class="p-2 border border-[var(--card-border,#334155)]">인터프리터 (Interpreter)</th>
-                </tr>
-              </thead>
-              <tbody class="text-[var(--muted-foreground,#94a3b8)]">
-                <tr>
-                  <td class="p-2 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">번역 단위</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] text-blue-300 font-semibold">프로그램 전체를 한 번에 번역</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] text-emerald-300 font-semibold">한 줄(행)씩 번역하며 즉시 실행</td>
-                </tr>
-                <tr>
-                  <td class="p-2 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">목적 파일</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] text-blue-300 font-semibold">생성함 (.obj)</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] text-red-400 font-bold">생성하지 않음 (단골 오답 함정!)</td>
-                </tr>
-                <tr>
-                  <td class="p-2 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">실행 속도</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)]">빠름</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)]">느림</td>
-                </tr>
-                <tr>
-                  <td class="p-2 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">대표 언어</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] font-mono">C, C++, Java</td>
-                  <td class="p-2 border border-[var(--card-border,#334155)] font-mono">Python, JavaScript, BASIC</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 3: 알고리즘 및 순서도 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-blue-500/20 text-blue-300 font-mono">25p~34p</span>
-            CHAPTER 03. 알고리즘 & 순서도 표준 기호
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-medium">출제: 5대조건 & 기호매칭</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-amber-300">알고리즘의 5대 조건 (26p)</h4>
-            <ol class="list-decimal list-inside space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li><strong class="text-[var(--foreground,#f8fafc)]">입력 (Input):</strong> 외부 입력은 <span class="text-blue-300 font-bold">0개 이상</span> 존재.</li>
-              <li><strong class="text-[var(--foreground,#f8fafc)]">출력 (Output):</strong> 처리 결과는 <span class="text-emerald-300 font-bold">반드시 1개 이상</span> 도출.</li>
-              <li><strong class="text-[var(--foreground,#f8fafc)]">명확성 (Definiteness):</strong> 각 명령어는 모호함 없이 명확.</li>
-              <li><strong class="text-[var(--foreground,#f8fafc)]">유한성 (Finiteness):</strong> 한정된 단계 후 <span class="text-red-400 font-bold">반드시 종료</span>.</li>
-              <li><strong class="text-[var(--foreground,#f8fafc)]">유효성 (Effectiveness):</strong> 모든 연산은 컴퓨터가 실행 가능.</li>
-            </ol>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-indigo-300">순서도(Flowchart) 핵심 기호 (29p)</h4>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="p-1.5 rounded bg-slate-800 border border-slate-700">
-                <span class="font-bold text-blue-400">⬭ 타원:</span> 단말 (시작/종료)
-              </div>
-              <div class="p-1.5 rounded bg-slate-800 border border-slate-700">
-                <span class="font-bold text-emerald-400">▱ 평행사변형:</span> 데이터 입출력
-              </div>
-              <div class="p-1.5 rounded bg-slate-800 border border-slate-700">
-                <span class="font-bold text-purple-400">▭ 직사각형:</span> 처리 및 연산
-              </div>
-              <div class="p-1.5 rounded bg-slate-800 border border-slate-700">
-                <span class="font-bold text-amber-400">◇ 마름모:</span> 조건 판단 및 분기
-              </div>
-            </div>
-            <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">기본 3대 구조: <strong>순차형</strong>, <strong>선택형(분기형)</strong>, <strong>반복형</strong></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 4: 개발 환경 & 빌드 과정 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-blue-500/20 text-blue-300 font-mono">35p~49p</span>
-            CHAPTER 04. C 개발 환경 & 빌드 과정과 오류
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-medium">출제: 확장자변환 & 에러유형</span>
-        </div>
-        <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)]">
-            <h4 class="font-bold text-purple-300 mb-1.5">C 프로그램 빌드 파이프라인 (확장자 변화)</h4>
-            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <div class="px-2.5 py-1.5 rounded bg-slate-800 border border-blue-500/30 text-blue-300">
-                <strong>소스 파일</strong> (.c, .cpp)
-              </div>
-              <span>$\xrightarrow{\text{전처리기 & 컴파일러}}$</span>
-              <div class="px-2.5 py-1.5 rounded bg-slate-800 border border-emerald-500/30 text-emerald-300">
-                <strong>목적 파일</strong> (.obj)
-              </div>
-              <span>$\xrightarrow{\text{링커(Linker)}}$</span>
-              <div class="px-2.5 py-1.5 rounded bg-slate-800 border border-purple-500/30 text-purple-300">
-                <strong>실행 파일</strong> (.exe)
-              </div>
-              <span>$\xrightarrow{\text{로더(Loader)}}$</span>
-              <div class="px-2.5 py-1.5 rounded bg-slate-800 text-amber-300">
-                메모리 적재 & 실행
-              </div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700">
-              <strong class="text-red-400">1. 구문/컴파일 오류</strong>
-              <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">세미콜론 누락, 오타 등 C 문법 위반. 컴파일러가 발견.</p>
-            </div>
-            <div class="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700">
-              <strong class="text-amber-400">2. 런타임 오류</strong>
-              <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">0으로 나누기, 잘못된 주소 접근 등 실행 중 비정상 종료.</p>
-            </div>
-            <div class="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700">
-              <strong class="text-emerald-400">3. 논리 오류 (Logic)</strong>
-              <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-1">문법 오류 없이 실행되나 결과가 잘못 나오는 알고리즘 실수.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: PART 2 -->
-    <section id="tab-part2" class="tab-content space-y-6 hidden">
-      <!-- Section Header -->
-      <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border,#334155)]">
-        <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
-          <span>💻</span> PART 02. C 프로그래밍의 기초 (50p ~ 134p)
-        </h2>
-        <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">교과서 Chapter 01 ~ Chapter 04</span>
-      </div>
-
-      <!-- Ch 1: 변수와 자료형 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 font-mono">52p~78p</span>
-            CHAPTER 01. 변수와 자료형
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">출제: 식별자규칙 & 크기</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <!-- 식별자 규칙 -->
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-emerald-300">식별자(변수명) 5대 명명 규칙 (57p ~ 58p)</h4>
-            <ul class="list-disc list-inside space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li>영문자, 숫자, 밑줄(`_`)로만 구성된다.</li>
-              <li><strong class="text-red-400">첫 글자는 반드시 영문자이거나 밑줄(`_`)</strong>이어야 하며 <strong class="text-red-400">숫자 시작 불가</strong>.</li>
-              <li>대문자와 소문자를 엄격히 구분한다 (`Score` $\neq$ `score`).</li>
-              <li><strong class="text-red-400">C 언어 예약어(키워드) 사용 불가</strong> (`int`, `for`, `return` 등).</li>
-              <li>공백 및 특수문자(`$`, `@`, `-` 등) 사용 불가.</li>
-            </ul>
-            <div class="p-2 rounded bg-slate-800 font-mono text-[11px] text-amber-300">
-              ❌ 불가: 2start, my-score, int, a bc<br>
-              ⭕ 가능: _count, start2, my_score, Student1
-            </div>
-          </div>
-          <!-- 자료형 크기 -->
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-blue-300">기본 자료형 크기 및 서식 (69p)</h4>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="p-1.5 rounded bg-slate-800">
-                <span class="font-mono text-emerald-400 font-bold">char:</span> 1 Byte (`%c`)
-              </div>
-              <div class="p-1.5 rounded bg-slate-800">
-                <span class="font-mono text-blue-400 font-bold">int:</span> 4 Byte (`%d`)
-              </div>
-              <div class="p-1.5 rounded bg-slate-800">
-                <span class="font-mono text-purple-400 font-bold">float:</span> 4 Byte (`%f`)
-              </div>
-              <div class="p-1.5 rounded bg-slate-800">
-                <span class="font-mono text-amber-400 font-bold">double:</span> 8 Byte (`%f`, `%lf`)
-              </div>
-            </div>
-            <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)]">
-              상수 표기: 10진수(10), 8진수(`012`), 16진수(`0x1A`), 문자(`'A'`), 문자열(`"Hello"`, 끝에 `\0` 자동 추가)
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 2: 입출력 함수 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 font-mono">79p~92p</span>
-            CHAPTER 02. 입출력 함수 (printf & scanf_s)
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-medium">출제: scanf &amp; 누락 &amp; 서식</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-amber-300">printf 출력 형식 및 자릿수 제어 (81p ~ 82p)</h4>
-            <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li>`%5d`: 5칸 확보 후 <strong>오른쪽 정렬</strong> (`  123`)</li>
-              <li>`%-5d`: 5칸 확보 후 <strong>왼쪽 정렬</strong> (`123  `)</li>
-              <li>`%.2f`: 소수 둘째 자리까지 출력 (<strong class="text-emerald-400">셋째 자리 반올림!</strong>)</li>
-              <li>`\n` (개행), `\t` (탭), `\\` (역슬래시), `%%` (% 출력)</li>
-            </ul>
-            <div class="p-2 rounded bg-slate-800 font-mono text-[11px]">
-              printf("%.2f\n", 1.235); $\rightarrow$ <strong class="text-emerald-300">1.24 출력</strong>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-red-400">scanf_s 입력과 주소 연산자 & (84p ~ 87p)</h4>
-            <p class="text-[var(--muted-foreground,#94a3b8)]">
-              키보드로 값을 입력받아 변수에 저장할 때는 변수의 메모리 주소를 넘겨주어야 하므로 <strong class="text-red-400">반드시 &를 붙여야 함!</strong>
-            </p>
-            <div class="p-2 rounded bg-slate-800 font-mono text-[11px] text-red-300">
-              ❌ scanf_s("%d", num); $\rightarrow$ 디버그 런타임 에러 발생!<br>
-              ⭕ scanf_s("%d", &num); $\rightarrow$ 정상 작동
-            </div>
-            <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)]">문자 전용: `putchar()`, `getchar()` / 문자열: `puts()`, `gets_s()`</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 3: 연산자 -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 font-mono">93p~113p</span>
-            CHAPTER 03. 연산자 및 우선순위
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">출제: 전위/후위 &amp; 우선순위</span>
-        </div>
-        <div class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-              <h4 class="font-bold text-blue-300">증감 연산자 전위 vs 후위 (핵심 킬러 문제)</h4>
-              <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-                <li><strong class="text-emerald-400">전위 증가 (`++a`):</strong> 먼저 변수 값을 1 증가시킨 후 수식에 사용.</li>
-                <li><strong class="text-amber-400">후위 증가 (`a++`):</strong> 현재 변수 값을 수식에 먼저 사용한 후, 나중에 변수 값 1 증가.</li>
-              </ul>
-              <div class="p-2 rounded bg-slate-800 font-mono text-[11px]">
-                int a = 5, b = ++a; $\rightarrow$ <strong class="text-emerald-300">a=6, b=6</strong><br>
-                int a = 5, b = a++; $\rightarrow$ <strong class="text-amber-300">a=6, b=5</strong>
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-              <h4 class="font-bold text-purple-300">산술 및 논리 연산자 필수 규칙</h4>
-              <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-                <li><strong>정수 나눗셈:</strong> `5 / 2` $\rightarrow$ <strong class="text-emerald-300">2</strong> (소수점 버림)</li>
-                <li><strong>나머지 연산자 (`%`):</strong> <strong class="text-red-400">피연산자가 반드시 정수형이어야 함!</strong> (실수 `%`는 문법 에러)</li>
-                <li><strong>논리 연산자:</strong> `&&` (둘 다 참), `||` (하나라도 참), `!` (부정)</li>
-                <li><strong>단락 평가:</strong> `&&`에서 앞 조건이 거짓이면 뒤 조건은 실행조차 안 함!</li>
-              </ul>
-            </div>
-          </div>
-          <div class="p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-amber-300">
-            ⭐ <strong>우선순위 &amp; 결합방향:</strong> 단항(`! ++ --`) $\rightarrow$ 산술(`* / %` $\rightarrow$ `+ -`) $\rightarrow$ 관계(`> < == !=`) $\rightarrow$ 논리(`&&` $\rightarrow$ `||`) $\rightarrow$ 조건(`?:`) $\rightarrow$ 대입(`= +=`).<br>
-            ⚠️ 결합방향이 <strong>우측에서 좌측($\leftarrow$)</strong>인 연산자: <strong>단항 연산자</strong>, <strong>삼항 조건 연산자</strong>, <strong>대입 연산자</strong>.
-          </div>
-        </div>
-      </div>
-
-      <!-- Ch 4: 제어문 (114p ~ 134p) -->
-      <div class="searchable-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 font-mono">114p~134p</span>
-            CHAPTER 04. 제어문 (조건문 · 반복문 · 이동문)
-          </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-medium">기말고사 하이라이트</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <!-- 조건문 -->
-          <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-blue-300">1. 조건문 (if &amp; switch)</h4>
-            <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li>단순 if: 1줄일 때 `{ }` 생략 가능</li>
-              <li>다중 if: 첫 참 조건 1개만 실행 후 탈출</li>
-              <li><strong class="text-red-400">switch~case 4대 규칙:</strong>
-                <ol class="list-decimal list-inside pl-1 text-[11px]">
-                  <li>식에는 정수/문자만 (실수 절대 불가)</li>
-                  <li>case 값은 상수만 (변수 불가)</li>
-                  <li>break 누락 시 fall-through</li>
-                  <li>default는 일치값 없을 때 실행</li>
-                </ol>
-              </li>
-            </ul>
-          </div>
-          <!-- 반복문 -->
-          <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-emerald-300">2. 반복문 (for, while, do~while)</h4>
-            <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li><strong>for문:</strong> 횟수가 정해진 반복. `for(;;)`는 무한루프.</li>
-              <li><strong class="text-amber-300">탈출 후 변수값:</strong> `for(a=1;a<=5;a++)` 종료 후 `a`는 <strong class="text-white">6</strong>!</li>
-              <li><strong>while:</strong> 선검사 후실행 (0회 실행 가능).</li>
-              <li><strong class="text-red-400">do ~ while:</strong> 선실행 후검사 (<strong class="text-emerald-300">무조건 최소 1회 실행</strong>). 문장 끝 세미콜론(`;`) 필수!</li>
-            </ul>
-          </div>
-          <!-- 이동문 -->
-          <div class="p-3 rounded-xl bg-[var(--background,#0f172a)]/50 border border-[var(--card-border,#334155)] space-y-2">
-            <h4 class="font-bold text-purple-300">3. 이동문 (break, continue, goto)</h4>
-            <ul class="space-y-1 text-[var(--muted-foreground,#94a3b8)]">
-              <li><strong class="text-blue-400">break:</strong> 반복문 또는 switch 블록 완전 탈출. (중첩 루프 시 <strong class="text-white">가장 가까운 1개만 탈출</strong>).</li>
-              <li><strong class="text-emerald-400">continue:</strong> 루프 탈출이 아님! 이번 회차 건너뛰고 다음 증감식/조건식으로 이동.</li>
-              <li><strong class="text-amber-400">goto:</strong> 레이블 위치로 무조건 점프. 가독성 저해로 <strong class="text-red-400">사용 비권장(지양)</strong>.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: QUIZ -->
-    <section id="tab-quiz" class="tab-content space-y-6 hidden">
-      <!-- Quiz Header & Scoreboard -->
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <span>✍️</span> 기말고사 대비 4지선다형 실전 모의평가 (20문항)
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">
-            보기 버튼(① ~ ④)을 누르면 즉시 정답 및 상세 해설이 표시됩니다.
-          </p>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="px-4 py-2 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
-            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">현재 점수</div>
-            <div id="scoreDisplay" class="text-xl font-black text-emerald-400 font-mono">0 / 20</div>
-          </div>
-          <button onclick="resetQuiz()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 transition">
-            🔄 다시 풀기
-          </button>
-        </div>
-      </div>
-
-      <!-- Quiz Questions Container -->
-      <div id="quizContainer" class="space-y-4"></div>
-    </section>
-
-    <!-- TAB: 2025 PAST EXAM -->
-    <section id="tab-past2025" class="tab-content space-y-6 hidden">
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">실제 기출 원안</span>
-            <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">2025학년도 2학기 1학년 기말고사 (선택형 25문항)</span>
-          </div>
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <span>🏆</span> 2025 기말고사 기출문제 완벽 분석 & 실전 풀이
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">
-            5개의 핵심 C 프로그램 지문과 25개 문항을 직접 풀어보고, 행별 변수 추적 및 2진수/ASCII 해설을 확인하세요.
-          </p>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="px-4 py-2 rounded-xl bg-[var(--background,#0f172a)] border border-[var(--card-border,#334155)] text-center">
-            <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)]">기출 점수</div>
-            <div id="pastScoreDisplay" class="text-xl font-black text-amber-400 font-mono">0 / 25</div>
-          </div>
-          <button onclick="resetPastQuiz()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 transition">
-            🔄 다시 풀기
-          </button>
-        </div>
-      </div>
-
-      <div id="pastQuizContainer" class="space-y-8"></div>
-    </section>
-
-    <!-- TAB 5: TABLES -->
-    <section id="tab-tables" class="tab-content space-y-6 hidden">
-      <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border,#334155)]">
-        <h2 class="text-lg font-bold text-purple-400 flex items-center gap-2">
-          <span>📊</span> 기말고사 직전 최종 암기 비교 총정리표
-        </h2>
-        <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">시험 시작 10분 전 필수 정독</span>
-      </div>
-
-      <!-- Table 1: Compiler vs Interpreter -->
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-3">
-        <h3 class="text-sm font-bold text-blue-300">1. 컴파일러 vs 인터프리터 비교</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse border border-[var(--card-border,#334155)] text-xs">
-            <thead class="bg-slate-800 text-[var(--foreground,#f8fafc)]">
-              <tr>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">비교 항목</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">컴파일러 (Compiler)</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">인터프리터 (Interpreter)</th>
-              </tr>
-            </thead>
-            <tbody class="text-[var(--muted-foreground,#94a3b8)]">
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">번역 방식</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">전체 프로그램을 일괄 번역</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">한 줄(행)씩 번역하며 즉시 실행</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">목적 파일 생성</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-blue-400 font-bold">생성함 (.obj)</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-red-400 font-bold">생성하지 않음</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">실행 속도</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-emerald-400 font-bold">빠름 (반복 실행에 유리)</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">느림</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">대표 언어</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] font-mono">C, C++, Java</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] font-mono">Python, JavaScript, BASIC</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Table 2: Loops comparison -->
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-3">
-        <h3 class="text-sm font-bold text-emerald-300">2. 반복문 3종 (for vs while vs do~while) 비교</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse border border-[var(--card-border,#334155)] text-xs">
-            <thead class="bg-slate-800 text-[var(--foreground,#f8fafc)]">
-              <tr>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">구분</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">for문</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">while문</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">do ~ while문</th>
-              </tr>
-            </thead>
-            <tbody class="text-[var(--muted-foreground,#94a3b8)]">
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">주 사용 용도</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-blue-300 font-semibold">횟수가 정해진 반복</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">조건에 따른 반복</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">조건에 따른 반복</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">조건 검사 시점</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">선(先) 조건 검사</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">선(先) 조건 검사</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-purple-300 font-bold">후(後) 조건 검사</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">최소 실행 횟수</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">0회 가능</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">0회 가능</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-emerald-400 font-bold">무조건 최소 1회 실행</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">끝 세미콜론(;)</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">없음</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">없음</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-amber-300 font-bold">while(조건); 필수!</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Table 3: Jump statements -->
-      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-3">
-        <h3 class="text-sm font-bold text-purple-300">3. 이동문 3종 (break vs continue vs goto) 비교</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse border border-[var(--card-border,#334155)] text-xs">
-            <thead class="bg-slate-800 text-[var(--foreground,#f8fafc)]">
-              <tr>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">구분</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">break문</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">continue문</th>
-                <th class="p-2.5 border border-[var(--card-border,#334155)]">goto문</th>
-              </tr>
-            </thead>
-            <tbody class="text-[var(--muted-foreground,#94a3b8)]">
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">사용 가능한 곳</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">반복문 전체, switch문</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-emerald-400 font-semibold">반복문 전용 (switch 불가)</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">함수 내부 어디서나</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">실행 동작</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-blue-300 font-bold">루프 완전히 벗어나 탈출</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-emerald-300 font-bold">이번 회차 건너뛰고 다음 반복 진행</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">지정된 레이블로 무조건 점프</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">이동 위치</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">해당 블록의 바깥 다음 줄</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">for: 증감식 / while: 조건식</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)]">레이블 위치</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-bold text-[var(--foreground,#f8fafc)] border border-[var(--card-border,#334155)]">현대 프로그래밍 평가</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-blue-400">필수적 제어문</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-emerald-400">필요 시 권장</td>
-                <td class="p-2.5 border border-[var(--card-border,#334155)] text-red-400 font-bold">스파게티 코드 유발로 사용 지양(비권장)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
+    <!-- Footer -->
+    <footer class="text-center text-[11px] text-[var(--muted-foreground,#94a3b8)] py-4 border-t border-[var(--card-border,#334155)]">
+      2025학년도 2학기 1학년 기말고사 프로그래밍 (스마트기계 · 스마트자동화시스템) 기출문제 완벽분석
+    </footer>
   </div>
 
-  <!-- Interactive JavaScript Engine -->
   <script>
-    // 20 Multiple Choice Questions Data
-    const questions = [
-      {
-        id: 1,
-        page: "18p",
-        topic: "언어의 분류",
-        question: "다음 중 프로그래밍 언어의 종류에서 객체 지향 언어(Object-Oriented Language)에 해당하는 것만으로 묶인 것은?",
-        options: [
-          "C, FORTRAN, COBOL",
-          "C++, Java, Python",
-          "BASIC, Pascal, C",
-          "ALGOL, PL/1, 어셈블리어"
-        ],
-        answer: 2,
-        explanation: "C++, Java, Python, C# 등은 객체 지향 언어이며, C, FORTRAN, COBOL, Pascal 등은 절차 지향 언어입니다."
-      },
-      {
-        id: 2,
-        page: "21p~22p",
-        topic: "번역 프로그램",
-        question: "언어 번역 프로그램인 컴파일러(Compiler)와 인터프리터(Interpreter)에 대한 설명 중 옳은 것은?",
-        options: [
-          "인터프리터는 프로그램 전체를 한 번에 기계어로 번역하여 목적 파일을 생성한다.",
-          "컴파일러는 한 줄씩 번역하면서 즉시 실행하므로 전체 실행 속도가 인터프리터보다 느리다.",
-          "인터프리터는 목적 프로그램을 생성하지 않고 즉시 실행하므로 번역 속도는 빠르지만 반복 실행 속도는 느리다.",
-          "C 언어는 대표적인 인터프리터 언어이다."
-        ],
-        answer: 3,
-        explanation: "인터프리터는 목적 프로그램(.obj)을 생성하지 않고 행 단위로 번역/실행하므로 번역은 빠르나 실행 속도는 느립니다."
-      },
-      {
-        id: 3,
-        page: "26p",
-        topic: "알고리즘 5대 조건",
-        question: "알고리즘이 만족해야 할 조건에 대한 설명으로 옳지 않은 것은?",
-        options: [
-          "입력은 반드시 1개 이상 외부에서 주어져야만 한다.",
-          "최소한 하나 이상의 유효한 출력이 도출되어야 한다.",
-          "수행 단계는 무한히 지속되지 않고 반드시 유한한 단계 내에서 종료되어야 한다.",
-          "모든 명령어는 컴퓨터에서 실제로 수행 가능한 유효성을 지녀야 한다."
-        ],
-        answer: 1,
-        explanation: "입력은 0개 이상(외부 입력이 없어도 내부 초기 데이터로 수행 가능)일 수 있으나, 출력은 반드시 1개 이상 존재해야 합니다."
-      },
-      {
-        id: 4,
-        page: "29p",
-        topic: "순서도 기호",
-        question: "순서도 기호 중 조건 판단 및 분기를 나타내는 기호의 형태로 올바른 것은?",
-        options: [
-          "평행사변형",
-          "마름모",
-          "직사각형",
-          "타원"
-        ],
-        answer: 2,
-        explanation: "마름모(◇)는 조건 판단, 평행사변형은 입출력, 직사각형은 처리/연산, 타원은 단말(시작/종료) 기호입니다."
-      },
-      {
-        id: 5,
-        page: "48p",
-        topic: "C 빌드 과정",
-        question: "C 언어 소스 코드가 실행 파일로 완성되는 빌드 과정의 파일 확장자 변화 순서로 옳은 것은?",
-        options: [
-          ".obj → .c → .exe",
-          ".c → .obj → .exe",
-          ".c → .exe → .obj",
-          ".exe → .obj → .c"
-        ],
-        answer: 2,
-        explanation: "원시 소스 파일(.c)을 컴파일러가 번역하여 목적 파일(.obj)을 만들고, 링커가 결합하여 실행 파일(.exe)을 생성합니다."
-      },
-      {
-        id: 6,
-        page: "57p~58p",
-        topic: "식별자 규칙",
-        question: "C 언어에서 변수명(식별자)으로 사용할 수 있는 올바른 것은?",
-        options: [
-          "2start",
-          "s_while",
-          "double",
-          "user name"
-        ],
-        answer: 2,
-        explanation: "①은 숫자로 시작 불가, ③은 예약어 사용 불가, ④는 공백 포함 불가입니다. s_while은 영문자와 밑줄의 올바른 조합입니다."
-      },
-      {
-        id: 7,
-        page: "69p",
-        topic: "자료형 크기",
-        question: "C 언어의 기본 자료형 중 메모리 크기가 4 Byte가 아닌 것은?",
-        options: [
-          "int",
-          "float",
-          "long",
-          "double"
-        ],
-        answer: 4,
-        explanation: "double은 배정도 실수형으로 메모리 크기가 8 Byte입니다. (int, float, long은 4 Byte)"
-      },
-      {
-        id: 8,
-        page: "82p",
-        topic: "printf 서식 제어",
-        question: "C 언어에서 `printf(\"%.2f\\n\", 1.235);` 문장을 실행했을 때 화면에 출력되는 결과는?",
-        options: [
-          "1.23",
-          "1.24",
-          "1.235",
-          "1.2"
-        ],
-        answer: 2,
-        explanation: "`%.2f`는 소수점 둘째 자리까지 출력하며 셋째 자리 5가 반올림되어 1.24가 출력됩니다."
-      },
-      {
-        id: 9,
-        page: "84p~87p",
-        topic: "scanf_s 오류",
-        question: "다음 코드에서 `scanf_s` 입력 시 런타임 에러가 발생하는 원인으로 올바른 것은?\n`int num; scanf_s(\"%d\", num);`",
-        options: [
-          "서식 지정자로 %d를 사용했기 때문에",
-          "변수 num 앞에 주소 연산자 &를 누락했기 때문에",
-          "num 변수를 float형으로 선언하지 않았기 때문에",
-          "main 함수 앞에 void를 붙이지 않았기 때문에"
-        ],
-        answer: 2,
-        explanation: "scanf_s는 값을 저장할 변수의 메모리 주소를 받아야 하므로 변수명 앞에 주소 연산자 `&`를 반드시 붙여야 합니다."
-      },
-      {
-        id: 10,
-        page: "96p",
-        topic: "정수 나눗셈 & %",
-        question: "C 언어에서 `int a = 7, b = 2;` 일 때 `a / b`와 `a % b`의 연산 결과로 바르게 짝지어진 것은?",
-        options: [
-          "3.5 , 1",
-          "3 , 1",
-          "3 , 0",
-          "3.5 , 0"
-        ],
-        answer: 2,
-        explanation: "정수 간 나눗셈 7 / 2의 결과는 몫인 3(정수)이며, 7 % 2의 결과는 나머지인 1입니다."
-      },
-      {
-        id: 11,
-        page: "97p",
-        topic: "증감 연산자",
-        question: "다음 코드를 실행한 후 변수 a와 b의 값으로 옳은 것은?\n`int x = 5, y = 5; int a = ++x; int b = y++;`",
-        options: [
-          "a = 6, b = 6",
-          "a = 6, b = 5",
-          "a = 5, b = 6",
-          "a = 5, b = 5"
-        ],
-        answer: 2,
-        explanation: "++x(전위)는 먼저 1 증가하여 a=6, y++(후위)는 현재값 5를 b에 대입 후 y가 6이 되므로 b=5입니다."
-      },
-      {
-        id: 12,
-        page: "95p",
-        topic: "결합 방향",
-        question: "연산자의 결합 방향이 우측에서 좌측(←)으로 진행되는 연산자가 아닌 것은?",
-        options: [
-          "단항 연산자 (++, --, !)",
-          "삼항 조건 연산자 (? :)",
-          "대입 연산자 (=, +=)",
-          "산술 연산자 (+, -, *, /)"
-        ],
-        answer: 4,
-        explanation: "산술 연산자는 좌측에서 우측(→)으로 결합합니다. 단항, 삼항 조건, 대입 연산자는 우측에서 좌측(←)으로 결합합니다."
-      },
-      {
-        id: 13,
-        page: "115p",
-        topic: "제어문 분류",
-        question: "프로그램 제어문의 3대 분류 중 이동문(분기문)에 속하는 명령어만으로 묶인 것은?",
-        options: [
-          "if, switch",
-          "for, while, do~while",
-          "break, continue, goto",
-          "main, return, void"
-        ],
-        answer: 3,
-        explanation: "break, continue, goto는 프로그램 흐름을 다른 위치로 넘기는 이동문(분기문)입니다."
-      },
-      {
-        id: 14,
-        page: "116p",
-        topic: "if문 중괄호",
-        question: "C 언어의 if 조건문에 대한 설명으로 옳지 않은 것은?",
-        options: [
-          "조건식의 판별 결과는 참(0이 아님)과 거짓(0)으로 구분된다.",
-          "처리해야 할 문장이 한 문장일 때도 반드시 중괄호({ })를 써야만 한다.",
-          "처리할 문장이 둘 이상일 때는 복합문으로서 중괄호({ })로 묶어야 한다.",
-          "조건식 판단 기호는 순서도에서 마름모 형태로 나타낸다."
-        ],
-        answer: 2,
-        explanation: "처리 문장이 단 1줄(단일 문장)일 때는 중괄호를 생략할 수 있습니다."
-      },
-      {
-        id: 15,
-        page: "122p",
-        topic: "switch 문법 규칙",
-        question: "C 언어의 `switch ~ case`문에 대한 설명으로 옳지 않은 것은?",
-        options: [
-          "switch 괄호 안의 식에는 실수형(float, double) 변수를 사용할 수 있다.",
-          "case 라벨 뒤에는 변수가 올 수 없으며 오직 상수만 올 수 있다.",
-          "case 블록 끝에 break;가 없으면 다음 case의 문장을 계속해서 실행한다.",
-          "default 문은 일치하는 case 조건이 없을 때 수행되며 생략 가능하다."
-        ],
-        answer: 1,
-        explanation: "switch문 뒤 식에는 정수형 변수/수식, 문자형 상수만 올 수 있으며 실수형(float, double)은 절대 올 수 없습니다!"
-      },
-      {
-        id: 16,
-        page: "123p",
-        topic: "반복문 용도",
-        question: "반복 횟수가 5회 또는 100회처럼 미리 정해져 있는 경우에 가장 적합한 반복문은?",
-        options: [
-          "while문",
-          "do ~ while문",
-          "for문",
-          "switch ~ case문"
-        ],
-        answer: 3,
-        explanation: "횟수가 정해진 반복에는 for문이 주로 사용되고, 횟수가 정해지지 않은 반복에는 while이나 do~while이 사용됩니다."
-      },
-      {
-        id: 17,
-        page: "125p",
-        topic: "for 변수 최종값",
-        question: "다음 반복문이 정상적으로 종료되었을 때, 변수 i의 최종값은?\n`int i; for(i = 1; i <= 5; i++) { }`",
-        options: [
-          "4",
-          "5",
-          "6",
-          "7"
-        ],
-        answer: 3,
-        explanation: "i=5일 때 본문을 실행한 후 i++에 의해 i=6이 된 상태에서 조건식 6 <= 5가 거짓이 되어 탈출하므로 최종값은 6입니다."
-      },
-      {
-        id: 18,
-        page: "130p",
-        topic: "do~while 특징",
-        question: "while문과 비교하여 do ~ while문이 가지는 가장 결정적인 특징은?",
-        options: [
-          "조건식이 참일 때만 반복 문장을 실행한다.",
-          "조건식의 참/거짓과 무관하게 무조건 최소 1회는 본문이 실행된다.",
-          "반복문 끝에 세미콜론을 절대로 붙이지 않는다.",
-          "for문으로 상호 변환이 불가능하다."
-        ],
-        answer: 2,
-        explanation: "do~while문은 선 실행, 후 검사 방식이므로 조건이 처음부터 거짓이더라도 무조건 최소 1회는 실행됩니다."
-      },
-      {
-        id: 19,
-        page: "131p",
-        topic: "중첩 루프 break",
-        question: "중첩 for문(for문 안의 for문) 내부에서 `break;` 명령이 실행되었을 때 일어나는 현상으로 옳은 것은?",
-        options: [
-          "전체 프로그램이 즉시 종료된다.",
-          "바깥쪽과 안쪽의 모든 반복문이 동시에 종료된다.",
-          "break문이 포함된 가장 안쪽의 반복문 1개만 벗어난다.",
-          "반복문의 처음 증감식 위치로 이동한다."
-        ],
-        answer: 3,
-        explanation: "break문은 자신을 감싸고 있는 가장 가까운 1개의 반복문만 탈출하며, 바깥쪽 루프는 계속 실행됩니다."
-      },
-      {
-        id: 20,
-        page: "133p",
-        topic: "continue 동작",
-        question: "for문 실행 중 `continue;` 명령을 만났을 때 일어나는 동작으로 옳은 것은?",
-        options: [
-          "해당 for문을 완전히 종료하고 루프 밖으로 탈출한다.",
-          "현재 회차의 남은 실행문을 건너뛰고 증감식으로 이동하여 다음 반복을 수행한다.",
-          "main 함수의 처음 위치로 이동한다.",
-          "프로그램을 일시 정지하고 사용자 입력을 대기한다."
-        ],
-        answer: 2,
-        explanation: "continue문은 루프를 탈출하지 않고 이번 회차의 남은 문장을 건너뛴 후 for문의 증감식으로 이동합니다."
-      }
-    ];
-
-    let userAnswers = {};
-    let teacherMode = false;
-
-    // Render Quiz Questions
-    function renderQuiz() {
-      const container = document.getElementById('quizContainer');
-      container.innerHTML = questions.map((q, idx) => {
-        const userAnswer = userAnswers[q.id];
-        const isAnswered = userAnswer !== undefined;
-        const isCorrect = isAnswered && userAnswer === q.answer;
-        const showSolution = teacherMode || isAnswered;
-
-        let cardClass = "quiz-card bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-3 transition-all";
-        if (isAnswered) {
-          cardClass += isCorrect ? " correct" : " incorrect";
-        }
-
-        return `
-          <div class="${cardClass}" id="q-card-${q.id}">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-blue-400">문제 ${idx + 1} 번 <span class="text-[var(--muted-foreground,#94a3b8)] font-normal font-mono">(${q.page} ${q.topic})</span></span>
-              ${isAnswered ? (isCorrect ? '<span class="text-emerald-400 font-bold">⭕ 정답 (+1점)</span>' : '<span class="text-red-400 font-bold">❌ 오답</span>') : ''}
-            </div>
-            <div class="text-xs sm:text-sm font-semibold whitespace-pre-line text-[var(--foreground,#f8fafc)]">${q.question}</div>
-            
-            <!-- Options Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              ${q.options.map((opt, optIdx) => {
-                const optNum = optIdx + 1;
-                let btnClass = "text-left text-xs p-2.5 rounded-xl border transition-all flex items-center gap-2 ";
-                
-                if (showSolution && optNum === q.answer) {
-                  btnClass += "bg-emerald-500/20 text-emerald-300 border-emerald-500 font-bold";
-                } else if (userAnswer === optNum) {
-                  btnClass += "bg-red-500/20 text-red-300 border-red-500 font-bold";
-                } else {
-                  btnClass += "bg-[var(--background,#0f172a)]/70 hover:bg-slate-700/50 border-[var(--card-border,#334155)] text-[var(--muted-foreground,#94a3b8)]";
-                }
-
-                return `
-                  <button onclick="selectOption(${q.id}, ${optNum})" class="${btnClass}">
-                    <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-mono shrink-0">${optNum}</span>
-                    <span>${opt}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Explanation Box -->
-            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-xs space-y-1 ${showSolution ? '' : 'hidden'}">
-              <div class="font-bold text-emerald-400">💡 정답: ${q.answer}번 (${q.options[q.answer - 1]})</div>
-              <div class="text-[var(--muted-foreground,#94a3b8)] text-[11px] leading-relaxed">${q.explanation}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+    // Helper: escape HTML special chars so C code (<stdio.h>, a<f, <<, >>, &&) never gets eaten by innerHTML
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
-    function selectOption(qId, optNum) {
-      userAnswers[qId] = optNum;
-      updateScore();
-      renderQuiz();
+    // Helper: render 5-cell box grid for Q5 & Q6 (matching exact PDF exam boxes)
+    function renderCells(chars) {
+      return `<span class="inline-flex items-center align-middle">${chars.map(ch =>
+        ch === ' '
+          ? `<span class="char-box space-cell" title="공백">□</span>`
+          : `<span class="char-box text-amber-200">${ch}</span>`
+      ).join('')}</span>`;
     }
 
-    function updateScore() {
-      let score = 0;
-      let answeredCount = 0;
-      questions.forEach(q => {
-        if (userAnswers[q.id] !== undefined) {
-          answeredCount++;
-          if (userAnswers[q.id] === q.answer) score++;
-        }
-      });
-      document.getElementById('scoreDisplay').textContent = `${score} / ${questions.length}`;
-      document.getElementById('quizBadge').textContent = `${answeredCount}/${questions.length}`;
-    }
-
-    function resetQuiz() {
-      userAnswers = {};
-      teacherMode = false;
-      document.getElementById('teacherText').textContent = "교사 강의 모드 (정답 공개)";
-      document.getElementById('teacherIcon').textContent = "🎓";
-      updateScore();
-      renderQuiz();
-    }
-
-    function toggleTeacherMode() {
-      teacherMode = !teacherMode;
-      const text = document.getElementById('teacherText');
-      const icon = document.getElementById('teacherIcon');
-      if (teacherMode) {
-        text.textContent = "학생 풀이 모드 (정답 가리기)";
-        icon.textContent = "✍️";
-      } else {
-        text.textContent = "교사 강의 모드 (정답 공개)";
-        icon.textContent = "🎓";
-      }
-      renderQuiz();
-      renderPastQuiz();
-    }
-
-    // Tab Switching
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500', 'shadow-sm');
-        btn.classList.add('border-transparent', 'text-[var(--muted-foreground,#94a3b8)]');
-      });
-
-      document.getElementById(tabId).classList.remove('hidden');
-      const activeBtn = document.getElementById('btn-' + tabId);
-      activeBtn.classList.remove('border-transparent', 'text-[var(--muted-foreground,#94a3b8)]');
-      activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-500', 'shadow-sm');
-    }
-
-    // Real-time Search
-    function handleSearch() {
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.searchable-card');
-      if (!query) {
-        cards.forEach(c => c.style.display = '');
-        return;
-      }
-      // If searching, automatically activate part1 or part2
-      cards.forEach(c => {
-        const text = c.textContent.toLowerCase();
-        if (text.includes(query)) {
-          c.style.display = '';
-        } else {
-          c.style.display = 'none';
-        }
-      });
-    }
-
-    // 2025 Past Exam Data (5 Code Blocks, 25 Questions)
+    // 2025 Past Exam Data (Exact match to 2025학년도 2학기 기말고사 PDF + ultra-detailed solutions)
     const pastExamBlocks = [
       {
         blockId: 1,
-        title: "[1 ~ 6번] 기본 연산, 증감 연산자(++ / --), printf 자릿수 서식(%5d, %5.1f)",
+        title: "[1 ~ 6번] 기본 사칙연산, 증감 연산자(++ / --), printf 자릿수 서식(%5d, %5.1f)",
+        subtitle: "총 6문항 · 배점 23.5점 (3점×2, 3.5점×1, 4점×1, 5점×2)",
         code: `01 #include<stdio.h>
 02 void main()
 03 {
@@ -1180,19 +160,134 @@
 14     printf("%5d\\n", c);
 15     printf("%5.1f\\n", f);
 16 }`,
-        keyTip: "핵심 포인트: 전위(++b)는 먼저 증가 후 대입, 후위(a--)는 먼저 대입 후 감소! %5d는 5칸 오른쪽 정렬(앞 2칸 공백), %5.1f는 소수 첫째 자리까지(둘째 자리에서 반올림하여 2.4, 앞 2칸 공백).",
+        referenceHtml: ``,
+        keyTip: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>전위 증감(<code>++b</code>)</strong>: 변수 값을 <u>먼저 1 증가</u>시킨 뒤, 그 변경된 값을 수식/대입에 사용합니다.</li>
+            <li><strong>후위 증감(<code>a--</code>)</strong>: 현재 변수 값을 <u>먼저 대입</u>한 뒤, 그 다음에 변수를 1 감소시킵니다.</li>
+            <li><strong><code>%5d</code></strong>: 전체 5칸을 확보하고 <strong>오른쪽 정렬</strong>로 출력합니다(남는 앞 칸은 공백).</li>
+            <li><strong><code>%5.1f</code></strong>: 전체 5칸(소수점 <code>.</code> 포함) 확보 후 <strong>소수 첫째 자리</strong>까지 출력하며, 소수 둘째 자리에서 <strong>반올림</strong>합니다.</li>
+          </ul>
+        `,
+        traceHtml: `
+          <table class="trace-table">
+            <thead>
+              <tr><th>행</th><th>실행 문장</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>출력 결과</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>04~05</td><td class="text-left font-mono">초기화 (f=2.36)</td><td>2</td><td>3</td><td>234</td><td>-</td><td>-</td><td>-</td></tr>
+              <tr><td>06~07</td><td class="text-left font-mono">d = a + b;</td><td>2</td><td>3</td><td>234</td><td class="text-amber-300 font-bold">5</td><td>-</td><td class="text-emerald-300 font-mono font-bold">5</td></tr>
+              <tr><td>08~09</td><td class="text-left font-mono">e = 7 - d;</td><td>2</td><td>3</td><td>234</td><td>5</td><td class="text-amber-300 font-bold">2</td><td class="text-emerald-300 font-mono font-bold">2</td></tr>
+              <tr><td>10~11</td><td class="text-left font-mono">a = ++b;</td><td class="text-amber-300 font-bold">4</td><td class="text-amber-300 font-bold">4</td><td>234</td><td>5</td><td>2</td><td class="text-emerald-300 font-mono font-bold">4</td></tr>
+              <tr><td>12~13</td><td class="text-left font-mono">e = a--;</td><td class="text-amber-300 font-bold">3</td><td>4</td><td>234</td><td>5</td><td class="text-amber-300 font-bold">4</td><td class="text-emerald-300 font-mono font-bold">4</td></tr>
+              <tr><td>14</td><td class="text-left font-mono">printf("%5d\\n", c);</td><td>3</td><td>4</td><td>234</td><td>5</td><td>4</td><td class="text-emerald-300 font-mono font-bold">□□234</td></tr>
+              <tr><td>15</td><td class="text-left font-mono">printf("%5.1f\\n", f);</td><td>3</td><td>4</td><td>234</td><td>5</td><td>4</td><td class="text-emerald-300 font-mono font-bold">□□2.4</td></tr>
+            </tbody>
+          </table>
+        `,
+        consoleOutput: `5\n2\n4\n4\n  234\n  2.4`,
         questions: [
-          { id: 1, q: "1. 07번 행의 실행 결과로 알맞은 것은? [3점]", opts: ["2", "3", "4", "5", "6"], ans: 4, exp: "a=2, b=3이므로 d = 2 + 3 = 5가 출력됩니다." },
-          { id: 2, q: "2. 09번 행의 실행 결과로 알맞은 것은? [3점]", opts: ["1", "2", "3", "4", "5"], ans: 2, exp: "d=5이므로 e = 7 - 5 = 2가 출력됩니다." },
-          { id: 3, q: "3. 11번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["1", "2", "3", "4", "5"], ans: 4, exp: "b=3에서 전위 증가(++b)가 먼저 실행되어 b=4가 되고, 그 값이 a에 대입되므로 4가 출력됩니다." },
-          { id: 4, q: "4. 13번 행의 실행 결과로 알맞은 것은? [5점]", opts: ["0", "1", "2", "3", "4"], ans: 5, exp: "a=4 상태에서 후위 감소(a--)이므로 e에 4가 먼저 대입된 후 a가 3이 됩니다. 따라서 e는 4가 출력됩니다." },
-          { id: 5, q: "5. 14번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [3.5점]", opts: ["234", "□234", "□□234", "234□□", "203040"], ans: 3, exp: "%5d는 전체 5칸을 확보하고 오른쪽 정렬하므로 234 앞에 공백 2칸(□□234)이 출력됩니다." },
-          { id: 6, q: "6. 15번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [5점]", opts: ["□2.36", "2.36□", "□2.4", "□□2.4", "2.4□□"], ans: 4, exp: "%5.1f는 5칸 확보 후 소수 첫째 자리까지 출력합니다. 2.36을 반올림하면 2.4(3칸 차지)이므로 앞에 공백 2칸(□□2.4)이 붙습니다." }
+          {
+            id: 1, points: 3,
+            q: "1. 07번 행의 실행 결과로 알맞은 것은? [3점]",
+            opts: ["2", "3", "4", "5", "6"], ans: 4,
+            steps: [
+              "04번 행에서 정수형 변수 <code>a = 2</code>, <code>b = 3</code>으로 초기화됩니다.",
+              "06번 행 <code>d = a + b;</code> → <code>d = 2 + 3 = 5</code>가 저장됩니다.",
+              "07번 행 <code>printf(\"%d\\n\", d);</code> → <code>d</code>의 값 <strong>5</strong>를 10진 정수로 출력하고 줄바꿈합니다."
+            ],
+            concept: "대입 연산자(<code>=</code>)는 우변(<code>a + b</code>)을 먼저 계산한 뒤 그 결과를 좌변 변수(<code>d</code>)에 저장합니다.",
+            trap: "초기값 <code>a=2</code>, <code>b=3</code>을 그대로 출력하는 것으로 착각하지 않도록 06번 행의 덧셈 결과를 확인하세요."
+          },
+          {
+            id: 2, points: 3,
+            q: "2. 09번 행의 실행 결과로 알맞은 것은? [3점]",
+            opts: ["1", "2", "3", "4", "5"], ans: 2,
+            steps: [
+              "앞선 06번 행에서 <code>d</code>에 <strong>5</strong>가 저장된 상태입니다.",
+              "08번 행 <code>e = 7 - d;</code> → <code>e = 7 - 5 = 2</code>가 저장됩니다.",
+              "09번 행 <code>printf(\"%d\\n\", e);</code> → <code>e</code>의 값 <strong>2</strong>가 출력됩니다."
+            ],
+            concept: "프로그램은 위에서 아래로 순차 실행되므로, 이전 행에서 계산된 <code>d = 5</code>가 그대로 다음 계산에 이어집니다.",
+            trap: "1번 문항에서 <code>d</code> 값을 틀리면 2번 문항도 연쇄적으로 틀리게 되므로 앞 행의 변수 값을 정확히 적어두며 풀어야 합니다."
+          },
+          {
+            id: 3, points: 4,
+            q: "3. 11번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["1", "2", "3", "4", "5"], ans: 4,
+            steps: [
+              "10번 행 실행 직전 변수 상태: <code>a = 2</code>, <code>b = 3</code>.",
+              "10번 행 <code>a = ++b;</code>는 <strong>전위 증가 연산자</strong>입니다.",
+              "① 먼저 <code>b</code>를 1 증가시킵니다: <code>b = 3 + 1 = 4</code>.",
+              "② 증가된 <code>b</code>의 값(4)을 <code>a</code>에 대입합니다: <code>a = 4</code>.",
+              "11번 행에서 <code>a</code>를 출력하므로 결과는 <strong>4</strong>입니다."
+            ],
+            concept: "<code>a = ++b;</code>는 두 줄의 코드 <code>b = b + 1; a = b;</code>와 완전히 동일합니다. 기호(<code>++</code>)가 변수 <strong>앞</strong>에 있으면 '먼저 증가, 나중 대입'입니다.",
+            trap: "후위 증가(<code>b++</code>)와 헷갈려 <code>a</code>에 3이 들어간다고 오답(③)을 고르는 실수가 매우 많습니다."
+          },
+          {
+            id: 4, points: 5,
+            q: "4. 13번 행의 실행 결과로 알맞은 것은? [5점]",
+            opts: ["0", "1", "2", "3", "4"], ans: 5,
+            steps: [
+              "12번 행 실행 직전 변수 상태: 10번 행의 결과로 <code>a = 4</code>, <code>b = 4</code>입니다.",
+              "12번 행 <code>e = a--;</code>는 <strong>후위 감소 연산자</strong>입니다.",
+              "① 먼저 현재 <code>a</code>의 값(<strong>4</strong>)을 <code>e</code>에 대입합니다: <code>e = 4</code>.",
+              "② 대입이 끝난 뒤 <code>a</code>를 1 감소시킵니다: <code>a = 4 - 1 = 3</code>.",
+              "13번 행에서 출력하는 변수는 <code>a</code>가 아니라 <strong><code>e</code></strong>이므로 <strong>4</strong>가 출력됩니다."
+            ],
+            concept: "<code>e = a--;</code>는 두 줄의 코드 <code>e = a; a = a - 1;</code>과 완전히 동일합니다. 기호(<code>--</code>)가 변수 <strong>뒤</strong>에 있으면 '먼저 대입, 나중 감소'입니다.",
+            trap: "배점이 5점인 핵심 함정 문제! <code>a</code>가 3으로 줄어든 것만 보고 ④번(3)을 고르기 쉽습니다. 13번 행이 <code>e</code>를 출력한다는 점과 후위 감소 순서를 반드시 구분하세요."
+          },
+          {
+            id: 5, points: 3.5,
+            q: "5. 14번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [3.5점]",
+            opts: [
+              renderCells(['2','3','4',' ',' ']),
+              renderCells([' ',' ','2','3','4']),
+              renderCells([' ','2','3','4',' ']),
+              renderCells(['2',' ','3',' ','4']),
+              renderCells(['2','0','3','0','4'])
+            ],
+            optLabels: ["234□□", "□□234", "□234□", "2□3□4", "20304"],
+            ans: 2,
+            steps: [
+              "04번 행에서 <code>c = 234</code>(3자리 정수)로 초기화되었습니다.",
+              "14번 행의 서식 지정자 <code>%5d</code>는 <strong>총 5칸의 출력 폭</strong>을 확보하라는 뜻입니다.",
+              "정렬 방향 기호(<code>-</code>)가 없으므로 기본값인 <strong>오른쪽 정렬</strong>이 적용됩니다.",
+              "전체 5칸 중 뒤쪽 3칸에 <code>2</code>, <code>3</code>, <code>4</code>가 채워지고, 남는 앞쪽 2칸(5 - 3 = 2)은 공백(□)으로 채워집니다 → <strong>□□234</strong>."
+            ],
+            concept: "<code>%wd</code>: 최소 <code>w</code>칸 확보 후 오른쪽 정렬. 만약 <code>%-5d</code>처럼 <code>-</code>가 붙으면 왼쪽 정렬(<code>234□□</code>, ①번)이 되고, <code>%05d</code>처럼 <code>0</code>이 붙으면 앞 빈칸을 0으로 채웁니다(<code>00234</code>).",
+            trap: "①번(<code>234□□</code>)은 <code>%-5d</code>(왼쪽 정렬)의 결과이고, ③번(<code>□234□</code>)은 C 언어 기본 <code>printf</code>에 없는 가운데 정렬 함정입니다."
+          },
+          {
+            id: 6, points: 5,
+            q: "6. 15번 행의 실행 결과로 알맞은 것은? (□는 공백 1칸) [5점]",
+            opts: [
+              renderCells(['2','.','3','6',' ']),
+              renderCells([' ','2','.','3','6']),
+              renderCells(['2','.','4',' ',' ']),
+              renderCells([' ',' ','2','.','4']),
+              renderCells([' ','2','.','4',' '])
+            ],
+            optLabels: ["2.36□", "□2.36", "2.4□□", "□□2.4", "□2.4□"],
+            ans: 4,
+            steps: [
+              "05번 행에서 실수형 변수 <code>f = 2.36</code>으로 초기화되었습니다.",
+              "15번 행 <code>%5.1f</code>에서 <code>.1</code>은 <strong>소수점 이하 1자리</strong>까지 출력하라는 의미입니다.",
+              "소수 둘째 자리 숫자 <code>6</code>은 5 이상이므로 <strong>반올림</strong>되어 <code>2.36</code> → <strong><code>2.4</code></strong>가 됩니다.",
+              "<code>2.4</code>는 소수점(<code>.</code>)도 1칸을 차지하므로 총 <strong>3칸</strong>(<code>2</code>, <code>.</code>, <code>4</code>)입니다.",
+              "전체 폭 5칸 중 오른쪽 정렬로 3칸을 채우면 앞쪽에 공백 2칸(5 - 3 = 2)이 들어갑니다 → <strong>□□2.4</strong>."
+            ],
+            concept: "<code>%w.pf</code>에서 <code>w</code>는 <strong>정수부 + 소수점(.) + 소수부</strong>를 모두 합친 전체 칸 수이며, <code>p</code>는 소수점 아래 자릿수(자동 반올림)입니다.",
+            trap: "소수점(<code>.</code>)을 칸 수에서 빼먹어 앞 공백을 3칸으로 착각하거나, 반올림을 안 해서 ②번(<code>□2.36</code>)을 고르거나, 왼쪽 정렬인 ③번(<code>2.4□□</code>)을 고르는 실수에 주의하세요!"
+          }
         ]
       },
       {
         blockId: 2,
         title: "[7 ~ 11번] 복합 대입 연산자(+=, *=, -=)와 관계·논리 연산자 우선순위",
+        subtitle: "총 5문항 · 배점 19.5점 (3.5점×3, 4점×1, 5점×1)",
         code: `01 #include<stdio.h>
 02 void main()
 03 {
@@ -1208,18 +303,106 @@
 13     d = (a<f) || (a<f && a!=f) > (a>f);
 14     printf("%d\\n", d);
 15 }`,
-        keyTip: "핵심 포인트: c *= a + d는 c = c * (a + d)와 같습니다! 또한 13번 행에서 관계(>)가 논리(||)보다 우선순위가 높으므로 (a<f && a!=f) > (a>f)를 먼저 계산합니다.",
+        referenceHtml: ``,
+        keyTip: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>복합 대입 연산자</strong>: <code>c *= a + d</code>는 우변 전체에 괄호가 있다고 생각해야 합니다 → <code>c = c * (a + d)</code>! (<code>c * a + d</code>가 아님!)</li>
+            <li><strong>C 언어의 참/거짓</strong>: 관계·논리 연산의 결과는 <strong>참(True) = 1</strong>, <strong>거짓(False) = 0</strong>으로 반환됩니다.</li>
+            <li><strong>연산자 우선순위 (높음 → 낮음)</strong>: <code>( )</code> 괄호 &gt; <code>&lt;, &gt;</code> 관계 &gt; <code>!=</code> 등가 &gt; <code>&amp;&amp;</code> 논리 AND &gt; <code>||</code> 논리 OR &gt; <code>=</code> 대입</li>
+          </ul>
+        `,
+        traceHtml: `
+          <table class="trace-table">
+            <thead>
+              <tr><th>행</th><th>실행 문장</th><th>a</th><th>b</th><th>c</th><th>d</th><th>f</th><th>출력 결과</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>04</td><td class="text-left font-mono">초기화</td><td>3</td><td>4</td><td>5</td><td>4</td><td>2</td><td>-</td></tr>
+              <tr><td>05~06</td><td class="text-left font-mono">b += c; (4+5)</td><td>3</td><td class="text-amber-300 font-bold">9</td><td>5</td><td>4</td><td>2</td><td class="text-emerald-300 font-mono font-bold">9</td></tr>
+              <tr><td>07~08</td><td class="text-left font-mono">c *= a + d; (5*(3+4))</td><td>3</td><td>9</td><td class="text-amber-300 font-bold">35</td><td>4</td><td>2</td><td class="text-emerald-300 font-mono font-bold">35</td></tr>
+              <tr><td>09~10</td><td class="text-left font-mono">d -= a; (4-3)</td><td>3</td><td>9</td><td>35</td><td class="text-amber-300 font-bold">1</td><td>2</td><td class="text-emerald-300 font-mono font-bold">1</td></tr>
+              <tr><td>11~12</td><td class="text-left font-mono">b = a &gt; d; (3&gt;1)</td><td>3</td><td class="text-amber-300 font-bold">1</td><td>35</td><td>1</td><td>2</td><td class="text-emerald-300 font-mono font-bold">1</td></tr>
+              <tr><td>13~14</td><td class="text-left font-mono">d = 0 || (0 &gt; 1);</td><td>3</td><td>1</td><td>35</td><td class="text-amber-300 font-bold">0</td><td>2</td><td class="text-emerald-300 font-mono font-bold">0</td></tr>
+            </tbody>
+          </table>
+        `,
+        consoleOutput: `9\n35\n1\n1\n0`,
         questions: [
-          { id: 7, q: "7. 06번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["3", "6", "9", "12", "15"], ans: 3, exp: "b += c는 b = b + c = 4 + 5 = 9입니다." },
-          { id: 8, q: "8. 08번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["15", "20", "25", "30", "35"], ans: 5, exp: "c *= a + d는 c = c * (a + d) = 5 * (3 + 4) = 5 * 7 = 35입니다." },
-          { id: 9, q: "9. 10번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["1", "2", "3", "4", "5"], ans: 1, exp: "d -= a는 d = d - a = 4 - 3 = 1입니다." },
-          { id: 10, q: "10. 12번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["0", "1", "2", "3", "4"], ans: 2, exp: "a=3, d=1이므로 a > d (3 > 1)는 참(1)입니다." },
-          { id: 11, q: "11. 14번 행의 실행 결과로 알맞은 것은? [5점]", opts: ["0", "1", "2", "3", "4"], ans: 1, exp: "a=3, f=2이므로 (a<f)는 0, (a<f && a!=f)는 0, (a>f)는 1입니다. 따라서 0 || (0 > 1) = 0 || 0 = 0입니다." }
+          {
+            id: 7, points: 3.5,
+            q: "7. 06번 행의 실행 결과로 알맞은 것은? [3.5점]",
+            opts: ["3", "6", "9", "12", "15"], ans: 3,
+            steps: [
+              "04번 행에서 <code>b = 4</code>, <code>c = 5</code>입니다.",
+              "05번 행 <code>b += c;</code>는 <code>b = b + c;</code>의 축약 표현입니다.",
+              "따라서 <code>b = 4 + 5 = 9</code>가 저장되고, 06번 행에서 <strong>9</strong>가 출력됩니다."
+            ],
+            concept: "복합 대입 연산자 <code>x += y</code>는 기존 <code>x</code>의 값에 <code>y</code>를 더한 뒤 다시 <code>x</code>에 저장합니다.",
+            trap: "<code>b</code>만 바뀌고 <code>c</code>(5)는 변하지 않습니다."
+          },
+          {
+            id: 8, points: 4,
+            q: "8. 08번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["15", "20", "25", "30", "35"], ans: 5,
+            steps: [
+              "현재 변수 값: <code>a = 3</code>, <code>c = 5</code>, <code>d = 4</code>.",
+              "복합 대입 연산자 <code>*=</code>는 덧셈 연산자 <code>+</code>보다 <strong>우선순위가 낮습니다</strong>.",
+              "따라서 우변의 <code>a + d</code>를 먼저 계산합니다: <code>3 + 4 = 7</code>.",
+              "그다음 <code>c = c * 7</code>을 계산합니다: <code>5 * 7 = 35</code>.",
+              "08번 행에서 <code>c</code>의 값 <strong>35</strong>가 출력됩니다."
+            ],
+            concept: "모든 대입/복합 대입 연산자(<code>=, +=, -=, *=, /=, %=</code>)는 우선순위가 거의 최하위이므로, 우변의 식 전체를 괄호로 묶어 <code>c = c * (a + d)</code>로 변환해서 계산해야 합니다.",
+            trap: "단순 치환해서 <code>c = c * a + d = 5 * 3 + 4 = 19</code>로 계산하는 대표적인 함정입니다! (다행히 보기에 19는 없지만, <code>c *= a</code>만 보고 15를 고르지 않도록 주의하세요.)"
+          },
+          {
+            id: 9, points: 3.5,
+            q: "9. 10번 행의 실행 결과로 알맞은 것은? [3.5점]",
+            opts: ["1", "2", "3", "4", "5"], ans: 1,
+            steps: [
+              "현재 변수 값: <code>d = 4</code>, <code>a = 3</code>.",
+              "09번 행 <code>d -= a;</code>는 <code>d = d - a;</code>와 같습니다.",
+              "<code>d = 4 - 3 = 1</code>이 저장되어 10번 행에서 <strong>1</strong>이 출력됩니다."
+            ],
+            concept: "<code>d -= a</code>에서 피연산자 순서는 반드시 <strong>좌변 - 우변</strong>(<code>d - a</code>)입니다.",
+            trap: "앞선 07번 행에서 <code>d</code>가 사용되었지만 <code>d</code> 자체의 값은 바뀌지 않았으므로 여전히 <code>d = 4</code>입니다."
+          },
+          {
+            id: 10, points: 3.5,
+            q: "10. 12번 행의 실행 결과로 알맞은 것은? [3.5점]",
+            opts: ["0", "1", "2", "3", "4"], ans: 2,
+            steps: [
+              "현재 변수 값: <code>a = 3</code>, 09번 행 결과 <code>d = 1</code>.",
+              "11번 행 <code>b = a > d;</code>에서 관계 연산자 <code>&gt;</code>가 대입 연산자 <code>=</code>보다 우선순위가 높습니다.",
+              "먼저 <code>a &gt; d</code> 즉 <code>3 &gt; 1</code>을 비교합니다 → <strong>참(True)</strong>이므로 결과값은 <strong>1</strong>입니다.",
+              "그 결과 <code>1</code>이 <code>b</code>에 저장되어 12번 행에서 <strong>1</strong>이 출력됩니다."
+            ],
+            concept: "C 언어에서 관계 연산자(<code>&gt;, &lt;, &gt;=, &lt;=, ==, !=</code>)는 조건이 참이면 <code>1</code>, 거짓이면 <code>0</code>을 반환합니다.",
+            trap: "09번 행에서 <code>d</code>가 4에서 1로 바뀐 것을 놓치고 초기값 <code>d=4</code>로 비교(<code>3 &gt; 4</code> → 0)하면 오답(①)을 고르게 됩니다!"
+          },
+          {
+            id: 11, points: 5,
+            q: "11. 14번 행의 실행 결과로 알맞은 것은? [5점]",
+            opts: ["0", "1", "2", "3", "4"], ans: 1,
+            steps: [
+              "현재 변수 값: <code>a = 3</code>, <code>f = 2</code>.",
+              "13번 행: <code>d = (a&lt;f) || (a&lt;f &amp;&amp; a!=f) &gt; (a&gt;f);</code>",
+              "① 먼저 각 괄호 내부를 계산합니다:",
+              "&nbsp;&nbsp;• <code>(a &lt; f)</code> = <code>(3 &lt; 2)</code> → 거짓(<strong>0</strong>)",
+              "&nbsp;&nbsp;• <code>(a &lt; f &amp;&amp; a != f)</code> = <code>(0 &amp;&amp; 1)</code> → 둘 다 참이어야 참이므로 거짓(<strong>0</strong>)",
+              "&nbsp;&nbsp;• <code>(a &gt; f)</code> = <code>(3 &gt; 2)</code> → 참(<strong>1</strong>)",
+              "② 괄호 결과를 대입하면 식은 <code>d = 0 || 0 &gt; 1;</code>이 됩니다.",
+              "③ <strong>연산자 우선순위</strong>: 관계 연산자(<code>&gt;</code>)가 논리 OR(<code>||</code>)보다 높으므로 <code>0 &gt; 1</code>을 먼저 계산합니다 → 거짓(<strong>0</strong>).",
+              "④ 마지막으로 <code>0 || 0</code>을 계산합니다 → 둘 다 거짓이므로 <strong>0</strong>. 따라서 <code>d = 0</code>이 출력됩니다."
+            ],
+            concept: "논리 OR(<code>||</code>)은 관계 연산자(<code>&gt;</code>)보다 우선순위가 낮습니다. 따라서 <code>A || B &gt; C</code>는 반드시 <code>A || (B &gt; C)</code>로 해석됩니다.",
+            trap: "왼쪽부터 순서대로 <code>(0 || 0) &gt; 1</code>로 계산해도 우연히 0이지만, 만약 앞이 참이었다면 <code>1 || (0 &gt; 1) = 1</code>과 <code>(1 || 0) &gt; 1 = 0</code>으로 결과가 완전히 달라집니다! 반드시 우선순위를 지켜 계산하는 습관을 들이세요."
+          }
         ]
       },
       {
         blockId: 3,
         title: "[12 ~ 16번] 문자형(char)과 ASCII 코드 변환 출력 (%c vs %d)",
+        subtitle: "총 5문항 · 배점 19점 (3.5점×2, 4점×3)",
         code: `01 #include<stdio.h>
 02 void main()
 03 {
@@ -1230,27 +413,123 @@
 08     printf("%d %d\\n", a, b);
 09     printf("%c %d\\n", b, d);
 10     printf("%c\\n", e);
-11     printf("%d\\n", e - 5);
+11     printf("%d\\n", e-5);
 12 }`,
-        keyTip: "ASCII 코드표: 65='A', 66='B', 67='C', 68='D', 69='E', 70='F', 71='G', 72='H'. %c는 문자로, %d는 10진수 정수로 출력합니다.",
+        referenceHtml: `
+          <div class="p-3 rounded-xl bg-[#0b1120] border border-slate-700">
+            <div class="text-[11px] font-bold text-blue-300 mb-2">📋 문제지 제공 ASCII 코드표</div>
+            <table class="trace-table">
+              <thead>
+                <tr><th>10진수</th><th>문자</th><th>10진수</th><th>문자</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-mono">65</td><td class="font-mono font-bold text-amber-300">A</td><td class="font-mono">69</td><td class="font-mono font-bold text-amber-300">E</td></tr>
+                <tr><td class="font-mono">66</td><td class="font-mono font-bold text-amber-300">B</td><td class="font-mono">70</td><td class="font-mono font-bold text-amber-300">F</td></tr>
+                <tr><td class="font-mono">67</td><td class="font-mono font-bold text-amber-300">C</td><td class="font-mono">71</td><td class="font-mono font-bold text-amber-300">G</td></tr>
+                <tr><td class="font-mono">68</td><td class="font-mono font-bold text-amber-300">D</td><td class="font-mono">72</td><td class="font-mono font-bold text-amber-300">H</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        keyTip: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li>컴퓨터 내부에서 문자(<code>char</code>)도 사실은 <strong>ASCII 정수 번호</strong>로 저장됩니다. (<code>'A' == 65</code>)</li>
+            <li><strong><code>%c</code></strong>로 출력하면 해당 숫자를 <strong>ASCII 문자</strong>로 바꾸어 출력합니다.</li>
+            <li><strong><code>%d</code></strong>로 출력하면 문자든 정수든 <strong>10진수 숫자</strong> 그대로 출력합니다.</li>
+          </ul>
+        `,
+        traceHtml: `
+          <table class="trace-table">
+            <thead>
+              <tr><th>행</th><th>실행 문장</th><th>변수 값 (정수 / 문자)</th><th>서식</th><th>출력 결과</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>04~06</td><td class="text-left font-mono">초기화 &amp; e=c+3</td><td class="font-mono">a=65('A'), b=66('B'), c=69('E'), d=70('F'), e=72('H')</td><td>-</td><td>-</td></tr>
+              <tr><td>07</td><td class="text-left font-mono">printf("%c %c\\n", c, d);</td><td class="font-mono">c=69, d=70</td><td class="font-mono">%c %c</td><td class="text-emerald-300 font-mono font-bold">E F</td></tr>
+              <tr><td>08</td><td class="text-left font-mono">printf("%d %d\\n", a, b);</td><td class="font-mono">a='A', b='B'</td><td class="font-mono">%d %d</td><td class="text-emerald-300 font-mono font-bold">65 66</td></tr>
+              <tr><td>09</td><td class="text-left font-mono">printf("%c %d\\n", b, d);</td><td class="font-mono">b='B', d=70</td><td class="font-mono">%c %d</td><td class="text-emerald-300 font-mono font-bold">B 70</td></tr>
+              <tr><td>10</td><td class="text-left font-mono">printf("%c\\n", e);</td><td class="font-mono">e=72</td><td class="font-mono">%c</td><td class="text-emerald-300 font-mono font-bold">H</td></tr>
+              <tr><td>11</td><td class="text-left font-mono">printf("%d\\n", e-5);</td><td class="font-mono">e-5 = 72-5 = 67</td><td class="font-mono">%d</td><td class="text-emerald-300 font-mono font-bold">67</td></tr>
+            </tbody>
+          </table>
+        `,
+        consoleOutput: `E F\n65 66\nB 70\nH\n67`,
         questions: [
-          { id: 12, q: "12. 07번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["C F", "D F", "E F", "F F", "G F"], ans: 3, exp: "c=69('E'), d=70('F')를 %c로 출력하므로 E F가 출력됩니다." },
-          { id: 13, q: "13. 08번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["65 65", "65 66", "66 66", "66 67", "67 67"], ans: 2, exp: "a='A'(65), b='B'(66)를 %d로 출력하므로 65 66이 출력됩니다." },
-          { id: 14, q: "14. 09번 행의 실행 결과로 알맞은 것은? [3.5점]", opts: ["A 68", "A 69", "A 70", "B 69", "B 70"], ans: 5, exp: "b='B'(%c)와 d=70(%d)이므로 B 70이 출력됩니다." },
-          { id: 15, q: "15. 10번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["C", "D", "E", "F", "H"], ans: 5, exp: "e = c + 3 = 69 + 3 = 72이며, ASCII 72는 문자 'H'입니다." },
-          { id: 16, q: "16. 11번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["67", "68", "69", "70", "71"], ans: 1, exp: "e=72이므로 e - 5 = 67이 출력됩니다." }
+          {
+            id: 12, points: 3.5,
+            q: "12. 07번 행의 실행 결과로 알맞은 것은? [3.5점]",
+            opts: ["C F", "D F", "E F", "F F", "G F"], ans: 3,
+            steps: [
+              "05번 행에서 <code>c = 69</code>, <code>d = 70</code>입니다.",
+              "07번 행의 서식 지정자는 둘 다 문자 출력용 <code>%c</code>입니다.",
+              "ASCII 코드표에서 <code>69 → 'E'</code>, <code>70 → 'F'</code>이므로 <strong>E F</strong>가 출력됩니다."
+            ],
+            concept: "<code>int</code>형 변수라도 <code>%c</code> 서식으로 출력하면 해당 정수에 대응하는 ASCII 문자가 출력됩니다.",
+            trap: "<code>65='A'</code>부터 손가락으로 셀 때 65(A)-66(B)-67(C)-68(D)-69(E) 순서를 하나 어긋나게 세지 않도록 표를 정확히 확인하세요."
+          },
+          {
+            id: 13, points: 4,
+            q: "13. 08번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["65 65", "65 66", "66 66", "66 67", "67 67"], ans: 2,
+            steps: [
+              "04번 행에서 <code>a = 'A'</code>, <code>b = 'B'</code>입니다.",
+              "08번 행의 서식 지정자는 둘 다 10진 정수 출력용 <code>%d</code>입니다.",
+              "ASCII 코드표에서 <code>'A' → 65</code>, <code>'B' → 66</code>이므로 <strong>65 66</strong>이 출력됩니다."
+            ],
+            concept: "<code>char</code>형 변수는 사실 1바이트 정수형이므로 <code>%d</code>로 출력하면 문자의 ASCII 코드(10진수)가 그대로 나옵니다.",
+            trap: "변수 이름이 <code>a, b</code>이므로 소문자 <code>'a'(97)</code>와 헷갈리지 말고, 실제 저장된 값이 대문자 <code>'A'(65), 'B'(66)</code>임을 확인하세요."
+          },
+          {
+            id: 14, points: 3.5,
+            q: "14. 09번 행의 실행 결과로 알맞은 것은? [3.5점]",
+            opts: ["A 68", "A 69", "A 70", "B 69", "B 70"], ans: 5,
+            steps: [
+              "09번 행: <code>printf(\"%c %d\\n\", b, d);</code>",
+              "첫 번째 서식 <code>%c</code>에는 <code>b</code>(<code>'B'</code>)가 대응 → 문자 <strong>B</strong> 출력.",
+              "두 번째 서식 <code>%d</code>에는 <code>d</code>(<code>70</code>)가 대응 → 정수 <strong>70</strong> 출력.",
+              "따라서 출력 결과는 <strong>B 70</strong>입니다."
+            ],
+            concept: "<code>printf</code>에서는 서식 지정자(<code>%c</code>, <code>%d</code>)와 뒤에 나열된 변수(<code>b</code>, <code>d</code>)가 <strong>순서대로 1:1 매칭</strong>됩니다.",
+            trap: "<code>d</code>를 문자 <code>'F'</code>로 변환할 필요 없이 <code>%d</code>이므로 숫자 <code>70</code> 그대로 출력됩니다."
+          },
+          {
+            id: 15, points: 4,
+            q: "15. 10번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["C", "D", "E", "F", "H"], ans: 5,
+            steps: [
+              "05번 행에서 <code>c = 69</code>입니다.",
+              "06번 행 <code>e = c + 3;</code> → <code>e = 69 + 3 = 72</code>가 저장됩니다.",
+              "10번 행 <code>printf(\"%c\\n\", e);</code> → 정수 72를 문자(<code>%c</code>)로 출력합니다.",
+              "ASCII 코드표에서 <code>72 → 'H'</code>이므로 <strong>H</strong>가 출력됩니다."
+            ],
+            concept: "ASCII 코드는 알파벳이 연속된 정수로 배치되어 있으므로 <code>'E'(69) + 3 = 'H'(72)</code>처럼 정수 덧셈으로 알파벳을 이동할 수 있습니다.",
+            trap: "<code>'E'</code> 다음 3칸을 F(1), G(2), H(3)로 정확히 세어야 합니다. E 자체를 1로 세면 G로 착각할 수 있습니다."
+          },
+          {
+            id: 16, points: 4,
+            q: "16. 11번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["67", "68", "69", "70", "71"], ans: 1,
+            steps: [
+              "06번 행에서 계산된 <code>e</code>의 값은 <strong>72</strong>입니다.",
+              "11번 행 <code>printf(\"%d\\n\", e-5);</code> → <code>72 - 5 = 67</code>을 계산합니다.",
+              "서식이 <code>%d</code>이므로 문자 <code>'C'</code>가 아닌 10진 정수 <strong>67</strong>이 출력됩니다."
+            ],
+            concept: "<code>printf</code>의 인자 자리에 <code>e - 5</code>처럼 수식을 직접 넣으면, 수식을 먼저 계산한 결과값이 출력됩니다(변수 <code>e</code>의 원본 값은 변하지 않음).",
+            trap: "<code>c(69) - 5 = 64</code>로 착각하지 않도록, 변수가 <code>c</code>가 아니라 <code>e(72)</code>임을 정확히 확인하세요."
+          }
         ]
       },
       {
         blockId: 4,
-        title: "[17 ~ 21번] 비트 논리 연산자(|, ^, &) 및 시프트 연산자(>>, <<)",
+        title: "[17 ~ 21번] 비트 논리 연산자(|, ^, &) 및 비트 시프트 연산자(>>, <<)",
+        subtitle: "총 5문항 · 배점 20점 (4점×5)",
         code: `01 #include<stdio.h>
 02 void main()
 03 {
 04     int a, b, c;
-05     a = 5;  // 2진수: 0101
-06     b = 7;  // 2진수: 0111
-07     c = 9;  // 2진수: 1001
+05     a = 5;
+06     b = 7;
+07     c = 9;
 08     int d, e, f;
 09     d = a | b;
 10     printf("%d\\n", d);
@@ -1263,18 +542,124 @@
 17     b = b << 1;
 18     printf("%d\\n", b);
 19 }`,
-        keyTip: "2진수 변환: 5=0101₂, 7=0111₂, 9=1001₂. |(OR: 하나라도 1이면 1), ^(XOR: 서로 다르면 1), &(AND: 둘 다 1이면 1), >>2(오른쪽 2칸 이동=4로 나눈 몫), <<1(왼쪽 1칸 이동=2배).",
+        referenceHtml: `
+          <div class="p-3 rounded-xl bg-[#0b1120] border border-slate-700 space-y-2">
+            <div class="text-[11px] font-bold text-blue-300">🔢 4비트 2진수 변환 참고표 (자릿값: 8 · 4 · 2 · 1)</div>
+            <table class="bit-table w-full text-[11px]">
+              <thead>
+                <tr class="bg-slate-800/80 text-blue-300"><th>변수</th><th>10진수</th><th>8 (2³)</th><th>4 (2²)</th><th>2 (2¹)</th><th>1 (2⁰)</th><th>2진수</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-bold text-amber-300">a</td><td>5</td><td>0</td><td class="text-emerald-400 font-bold">1</td><td>0</td><td class="text-emerald-400 font-bold">1</td><td class="text-emerald-300 font-bold">0101₂</td></tr>
+                <tr><td class="font-bold text-amber-300">b</td><td>7</td><td>0</td><td class="text-emerald-400 font-bold">1</td><td class="text-emerald-400 font-bold">1</td><td class="text-emerald-400 font-bold">1</td><td class="text-emerald-300 font-bold">0111₂</td></tr>
+                <tr><td class="font-bold text-amber-300">c</td><td>9</td><td class="text-emerald-400 font-bold">1</td><td>0</td><td>0</td><td class="text-emerald-400 font-bold">1</td><td class="text-emerald-300 font-bold">1001₂</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        keyTip: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong><code>|</code> (비트 OR)</strong>: 같은 자리의 두 비트 중 <u>하나라도 1이면 1</u>, 둘 다 0이면 0.</li>
+            <li><strong><code>^</code> (비트 XOR)</strong>: 두 비트가 <u>서로 다르면 1</u>, 서로 같으면 0.</li>
+            <li><strong><code>&amp;</code> (비트 AND)</strong>: 두 비트가 <u>모두 1일 때만 1</u>, 아니면 0.</li>
+            <li><strong><code>&gt;&gt; n</code> (오른쪽 시프트)</strong>: 비트를 오른쪽으로 <code>n</code>칸 이동 (양수에서 <code>÷ 2ⁿ</code>의 몫과 동일).</li>
+            <li><strong><code>&lt;&lt; n</code> (왼쪽 시프트)</strong>: 비트를 왼쪽으로 <code>n</code>칸 이동 (<code>× 2ⁿ</code>과 동일).</li>
+          </ul>
+        `,
+        traceHtml: `
+          <table class="trace-table">
+            <thead>
+              <tr><th>행</th><th>연산식</th><th>2진수 계산 과정</th><th>결과 (2진수)</th><th>10진수 출력</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>09~10</td><td class="font-mono">d = a | b</td><td class="font-mono">0101 | 0111</td><td class="font-mono text-amber-300">0111₂</td><td class="text-emerald-300 font-mono font-bold">7</td></tr>
+              <tr><td>11~12</td><td class="font-mono">e = b ^ c</td><td class="font-mono">0111 ^ 1001</td><td class="font-mono text-amber-300">1110₂</td><td class="text-emerald-300 font-mono font-bold">14</td></tr>
+              <tr><td>13~14</td><td class="font-mono">f = a &amp; c</td><td class="font-mono">0101 &amp; 1001</td><td class="font-mono text-amber-300">0001₂</td><td class="text-emerald-300 font-mono font-bold">1</td></tr>
+              <tr><td>15~16</td><td class="font-mono">a = a &gt;&gt; 2</td><td class="font-mono">0101 &gt;&gt; 2 (5 ÷ 4)</td><td class="font-mono text-amber-300">0001₂</td><td class="text-emerald-300 font-mono font-bold">1</td></tr>
+              <tr><td>17~18</td><td class="font-mono">b = b &lt;&lt; 1</td><td class="font-mono">0111 &lt;&lt; 1 (7 × 2)</td><td class="font-mono text-amber-300">1110₂</td><td class="text-emerald-300 font-mono font-bold">14</td></tr>
+            </tbody>
+          </table>
+        `,
+        consoleOutput: `7\n14\n1\n1\n14`,
         questions: [
-          { id: 17, q: "17. 10번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["3", "5", "7", "9", "12"], ans: 3, exp: "0101 | 0111 = 0111₂ = 7입니다." },
-          { id: 18, q: "18. 12번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["8", "10", "12", "14", "16"], ans: 4, exp: "0111 ^ 1001 = 1110₂ = 8+4+2 = 14입니다." },
-          { id: 19, q: "19. 14번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["1", "2", "3", "4", "5"], ans: 1, exp: "0101 & 1001 = 0001₂ = 1입니다." },
-          { id: 20, q: "20. 16번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["0", "1", "2", "3", "4"], ans: 2, exp: "5(0101₂)를 오른쪽으로 2비트 시프트하면 0001₂ = 1입니다. (5 / 4 = 1)" },
-          { id: 21, q: "21. 18번 행의 실행 결과로 알맞은 것은? [4점]", opts: ["12", "13", "14", "15", "16"], ans: 3, exp: "7(0111₂)을 왼쪽으로 1비트 시프트하면 1110₂ = 14입니다. (7 * 2 = 14)" }
+          {
+            id: 17, points: 4,
+            q: "17. 10번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["3", "5", "7", "9", "12"], ans: 3,
+            steps: [
+              "<code>a = 5 = 0101₂</code>, <code>b = 7 = 0111₂</code>를 각 자리별로 <strong>비트 OR(<code>|</code>)</strong> 연산합니다.",
+              "• 8의 자리: <code>0 | 0 = 0</code>",
+              "• 4의 자리: <code>1 | 1 = 1</code>",
+              "• 2의 자리: <code>0 | 1 = 1</code>",
+              "• 1의 자리: <code>1 | 1 = 1</code>",
+              "결과는 <code>0111₂ = 4 + 2 + 1 = <strong>7</strong></code>입니다."
+            ],
+            concept: "비트 OR(<code>|</code>)은 두 비트 중 하나라도 1이면 1이 됩니다. <code>||</code>(논리 OR, 결과는 0 또는 1)와 반드시 구별해야 합니다!",
+            trap: "<code>a | b</code>를 덧셈 <code>5 + 7 = 12</code>(⑤)로 착각하거나, 비트 AND(<code>&amp;</code>)와 헷갈려 5(②)를 고르지 않도록 주의하세요."
+          },
+          {
+            id: 18, points: 4,
+            q: "18. 12번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["8", "10", "12", "14", "16"], ans: 4,
+            steps: [
+              "<code>b = 7 = 0111₂</code>, <code>c = 9 = 1001₂</code>를 각 자리별로 <strong>비트 XOR(<code>^</code>)</strong> 연산합니다.",
+              "• 8의 자리: <code>0 ^ 1 = 1</code> (서로 다름 → 1)",
+              "• 4의 자리: <code>1 ^ 0 = 1</code> (서로 다름 → 1)",
+              "• 2의 자리: <code>1 ^ 0 = 1</code> (서로 다름 → 1)",
+              "• 1의 자리: <code>1 ^ 1 = 0</code> (서로 같음 → 0)",
+              "결과는 <code>1110₂ = 8 + 4 + 2 + 0 = <strong>14</strong></code>입니다."
+            ],
+            concept: "XOR(<code>^</code>, 배타적 논리합)은 두 비트가 <strong>서로 다를 때만 1</strong>, 같을 때(<code>0^0</code>, <code>1^1</code>)는 0이 됩니다.",
+            trap: "1의 자리에서 <code>1 ^ 1 = 0</code>인데 이를 OR처럼 1로 착각하면 15가 됩니다. C 언어에서 <code>^</code>는 거듭제곱이 아니라 비트 XOR입니다!"
+          },
+          {
+            id: 19, points: 4,
+            q: "19. 14번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["1", "2", "3", "4", "5"], ans: 1,
+            steps: [
+              "<code>a = 5 = 0101₂</code>, <code>c = 9 = 1001₂</code>를 각 자리별로 <strong>비트 AND(<code>&amp;</code>)</strong> 연산합니다.",
+              "• 8의 자리: <code>0 &amp; 1 = 0</code>",
+              "• 4의 자리: <code>1 &amp; 0 = 0</code>",
+              "• 2의 자리: <code>0 &amp; 0 = 0</code>",
+              "• 1의 자리: <code>1 &amp; 1 = 1</code> (둘 다 1 → 1)",
+              "결과는 <code>0001₂ = <strong>1</strong></code>입니다."
+            ],
+            concept: "비트 AND(<code>&amp;</code>)는 두 비트가 <strong>모두 1인 자리만 1</strong>로 남깁니다.",
+            trap: "5와 9 모두 홀수이므로 1의 자리(2⁰)만 공통으로 1입니다."
+          },
+          {
+            id: 20, points: 4,
+            q: "20. 16번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["0", "1", "2", "3", "4"], ans: 2,
+            steps: [
+              "<code>a = 5 = 0101₂</code>입니다.",
+              "15번 행 <code>a = a &gt;&gt; 2;</code>는 비트를 <strong>오른쪽으로 2칸</strong> 밀어냅니다.",
+              "• 1칸 오른쪽 이동(<code>&gt;&gt; 1</code>): <code>0101₂</code> → <code>0010₂</code> (맨 오른쪽 <code>1</code> 탈락, 값 2)",
+              "• 2칸 오른쪽 이동(<code>&gt;&gt; 2</code>): <code>0010₂</code> → <code>0001₂</code> (맨 오른쪽 <code>0</code> 탈락, 값 <strong>1</strong>)",
+              "빠른 검산(양수): <code>5 ÷ 2² = 5 ÷ 4 = 몫 <strong>1</strong></code> (나머지 버림)."
+            ],
+            concept: "오른쪽 시프트 <code>x &gt;&gt; n</code>은 양수에서 <code>x</code>를 <code>2ⁿ</code>으로 나눈 정수 몫과 같습니다. 밀려나간 오른쪽 비트는 버려지고 왼쪽 빈자리는 0으로 채워집니다.",
+            trap: "<code>5 - 2 = 3</code>(④)으로 뺄셈하거나, <code>5 / 2 = 2</code>(③)처럼 1칸만 이동하는 실수에 주의하세요."
+          },
+          {
+            id: 21, points: 4,
+            q: "21. 18번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["12", "13", "14", "15", "16"], ans: 3,
+            steps: [
+              "<code>b = 7 = 0111₂</code>입니다.",
+              "17번 행 <code>b = b &lt;&lt; 1;</code>는 비트를 <strong>왼쪽으로 1칸</strong> 밀고, 오른쪽 빈자리에 <code>0</code>을 채웁니다.",
+              "<code>0111₂</code> → <code>1110₂</code> = <code>8 + 4 + 2 + 0 = <strong>14</strong></code>.",
+              "빠른 검산: <code>7 × 2¹ = 7 × 2 = <strong>14</strong></code>."
+            ],
+            concept: "왼쪽 시프트 <code>x &lt;&lt; n</code>은 비트를 왼쪽으로 <code>n</code>칸 이동하므로 <code>x × 2ⁿ</code>과 같은 결과(1칸 이동 시 2배)를 얻습니다.",
+            trap: "앞선 11번 행 <code>e = b ^ c</code>에서는 <code>b</code>의 값이 바뀌지 않았으므로 17번 행에서도 <code>b</code>는 여전히 7입니다."
+          }
         ]
       },
       {
         blockId: 5,
         title: "[22 ~ 25번] for문 + continue + break + 사용자 정의 함수(hap) 종합 추적",
+        subtitle: "총 4문항 · 배점 18점 (4점×2, 5점×2)",
         code: `01 #include<stdio.h>
 02 int hap(int, int);
 03 int a, b;
@@ -1284,54 +669,161 @@
 07     int count = 0, sum = 0;
 08     for (a = 2; a < 10; a = a + 2)
 09     {
-10         if (a % 4 == 0) { continue; }
-11         sum = sum + a;
-12         count = count + 1;
-13         if (sum > 7) { break; }
-14     }
-15     printf("%d\\n", count);
-16     printf("%d\\n", sum);
-17     printf("%d\\n", a);
-18     b = hap(a, count);
-19     printf("%d\\n", b);
-20 }
-21 int hap(int c, int d)
-22 {
-23     c = c + d + 2;
-24     return(c);
-25 }`,
-        keyTip: "루프 추적: a=2 → sum=2, count=1 | a=4 → 4%4==0이므로 continue(건너뜀) | a=6 → sum=2+6=8, count=2 → sum>7(8>7) 참이므로 break(즉시 탈출! a=6 유지).",
+10         if (a % 4 == 0)
+11         {
+12             continue;
+13         }
+14         sum = sum + a;
+15         count = count + 1;
+16         if (sum>7)
+17         {
+18             break;
+19         }
+20     }
+21     printf("%d\\n", count);
+22     printf("%d\\n", sum);
+23     printf("%d\\n", a);
+24     b = hap(a, count);
+25     printf("%d\\n", b);
+26 }
+27
+28 int hap(int c, int d)
+29 {
+30     c = c + d + 2;
+31     return(c);
+32 }`,
+        referenceHtml: ``,
+        keyTip: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong><code>continue;</code></strong>: 이번 회차의 아래 문장(14~19행)을 모두 <u>건너뛰고</u> 즉시 <code>for</code>문의 증감식(<code>a = a + 2</code>)으로 이동합니다.</li>
+            <li><strong><code>break;</code></strong>: <code>for</code>문을 <u>즉시 탈출</u>합니다. 이때 증감식(<code>a = a + 2</code>)은 실행되지 않으므로 <strong>현재 <code>a</code> 값이 그대로 유지</strong>됩니다!</li>
+            <li><strong>함수 호출 <code>hap(a, count)</code></strong>: 인자 <code>a</code>는 매개변수 <code>c</code>로, <code>count</code>는 매개변수 <code>d</code>로 전달되어 <code>c + d + 2</code>를 반환합니다.</li>
+          </ul>
+        `,
+        traceHtml: `
+          <table class="trace-table">
+            <thead>
+              <tr><th>회차</th><th>a</th><th>a&lt;10</th><th>a%4==0 (continue)</th><th>sum = sum+a</th><th>count = count+1</th><th>sum&gt;7 (break)</th><th>다음 동작</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1회차</td><td class="font-bold text-amber-300">2</td><td>참</td><td>2%4=2 (거짓)</td><td class="font-mono">0+2 = <strong>2</strong></td><td class="font-mono">0+1 = <strong>1</strong></td><td>2&gt;7 (거짓)</td><td>증감식 a=2+2→4</td></tr>
+              <tr class="bg-blue-500/10"><td>2회차</td><td class="font-bold text-amber-300">4</td><td>참</td><td class="text-blue-300 font-bold">4%4=0 (참 → continue!)</td><td class="text-slate-500">건너뜀 (2)</td><td class="text-slate-500">건너뜀 (1)</td><td class="text-slate-500">건너뜀</td><td>증감식 a=4+2→6</td></tr>
+              <tr class="bg-red-500/10"><td>3회차</td><td class="font-bold text-amber-300">6</td><td>참</td><td>6%4=2 (거짓)</td><td class="font-mono">2+6 = <strong class="text-emerald-300">8</strong></td><td class="font-mono">1+1 = <strong class="text-emerald-300">2</strong></td><td class="text-red-300 font-bold">8&gt;7 (참 → break!)</td><td class="text-red-300 font-bold">즉시 탈출! (a=6 유지)</td></tr>
+            </tbody>
+          </table>
+        `,
+        consoleOutput: `2\n8\n6\n10`,
         questions: [
-          { id: 22, q: "22. 21번 행(count 출력)의 실행 결과로 알맞은 것은? [4점]", opts: ["2", "4", "6", "8", "10"], ans: 1, exp: "a=2일 때 count=1, a=4는 continue로 건너뛰고, a=6일 때 count=2가 된 후 break로 탈출하므로 2입니다." },
-          { id: 23, q: "23. 22번 행(sum 출력)의 실행 결과로 알맞은 것은? [5점]", opts: ["2", "4", "6", "8", "10"], ans: 4, exp: "a=2일 때 sum=2, a=6일 때 sum=2+6=8이 되어 sum>7 조건으로 탈출하므로 8입니다." },
-          { id: 24, q: "24. 23번 행(a 출력)의 실행 결과로 알맞은 것은? [4점]", opts: ["2", "4", "6", "8", "10"], ans: 3, exp: "a=6일 때 break로 루프를 즉시 빠져나오므로 증감식(a=a+2)을 거치지 않고 a는 6 그대로입니다." },
-          { id: 25, q: "25. 25번 행(b 출력)의 실행 결과로 알맞은 것은? [5점]", opts: ["4", "6", "8", "10", "12"], ans: 4, exp: "hap(a, count) = hap(6, 2) 호출 → c = 6 + 2 + 2 = 10을 반환하므로 b는 10이 출력됩니다." }
+          {
+            id: 22, points: 4,
+            q: "22. 21번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["2", "4", "6", "8", "10"], ans: 1,
+            steps: [
+              "07번 행에서 <code>count = 0</code>, <code>sum = 0</code>으로 시작합니다.",
+              "• <strong>1회차 (<code>a = 2</code>)</strong>: <code>2 % 4 == 0</code> 거짓 → <code>sum = 2</code>, <code>count = 1</code> → <code>sum &gt; 7</code> 거짓.",
+              "• <strong>2회차 (<code>a = 4</code>)</strong>: <code>4 % 4 == 0</code> <strong>참</strong> → <code>continue;</code> 실행! 14~19번 행을 건너뛰므로 <code>count</code>는 증가하지 않고 <strong>1 유지</strong>.",
+              "• <strong>3회차 (<code>a = 6</code>)</strong>: <code>6 % 4 == 0</code> 거짓 → <code>sum = 2 + 6 = 8</code>, <code>count = 1 + 1 = 2</code> → <code>8 &gt; 7</code> <strong>참</strong> → <code>break;</code>로 반복문 종료!",
+              "따라서 21번 행에서 출력되는 <code>count</code>는 <strong>2</strong>입니다."
+            ],
+            concept: "<code>continue</code>는 반복문 자체를 끝내지 않고, 현재 회차의 나머지 코드만 건너뛴 뒤 다음 증감식으로 넘어갑니다.",
+            trap: "<code>a = 4</code>일 때도 <code>count</code>를 1 증가시키거나, <code>break</code>를 놓치고 <code>a = 8</code>까지 계속 돌려 오답을 고르지 않도록 주의하세요."
+          },
+          {
+            id: 23, points: 5,
+            q: "23. 22번 행의 실행 결과로 알맞은 것은? [5점]",
+            opts: ["2", "4", "6", "8", "10"], ans: 4,
+            steps: [
+              "• 초기값: <code>sum = 0</code>.",
+              "• <strong>1회차 (<code>a = 2</code>)</strong>: <code>sum = 0 + 2 = 2</code>.",
+              "• <strong>2회차 (<code>a = 4</code>)</strong>: <code>4 % 4 == 0</code>이므로 <code>continue;</code> → <code>sum</code>에 4를 더하지 않음(여전히 2).",
+              "• <strong>3회차 (<code>a = 6</code>)</strong>: <code>sum = 2 + 6 = <strong>8</strong></code>.",
+              "16번 행 <code>if (sum &gt; 7)</code>에서 <code>8 &gt; 7</code>이 참이므로 <code>break;</code> 실행 → 반복문 종료.",
+              "22번 행에서 출력되는 <code>sum</code>은 <strong>8</strong>입니다."
+            ],
+            concept: "<code>if (sum &gt; 7)</code> 조건 검사가 <code>sum = sum + a;</code> <strong>아래</strong>에 있으므로, <code>sum</code>이 7을 초과한 <strong>8</strong>이 된 직후에 루프를 탈출합니다.",
+            trap: "4의 배수(<code>a = 4</code>)를 건너뛰지 않고 더해버리면 <code>2 + 4 = 6</code>(③) 또는 <code>2 + 4 + 6 = 12</code>로 잘못 계산하게 됩니다."
+          },
+          {
+            id: 24, points: 4,
+            q: "24. 23번 행의 실행 결과로 알맞은 것은? [4점]",
+            opts: ["2", "4", "6", "8", "10"], ans: 3,
+            steps: [
+              "3회차에서 <code>a = 6</code>일 때 <code>sum</code>이 8이 되어 18번 행의 <code>break;</code>가 실행됩니다.",
+              "<code>break;</code>는 반복문 블록(<code>{ }</code>)을 <strong>즉시 탈출</strong>하므로, <code>for</code>문의 증감식(<code>a = a + 2</code>)이 실행되지 않습니다.",
+              "따라서 <code>a</code>는 8로 증가하지 않고 <strong>6</strong> 그대로 유지되어 23번 행에서 <strong>6</strong>이 출력됩니다."
+            ],
+            concept: "<code>for</code>문이 조건식이 거짓이 되어 <strong>정상 종료</strong>할 때는 마지막 증감식이 실행된 후 탈출하지만, <code>break</code>로 <strong>강제 탈출</strong>할 때는 증감식을 거치지 않습니다!",
+            trap: "<code>break</code> 후에도 <code>a = a + 2</code>가 실행된다고 착각해 ④번(8)을 고르거나, <code>a &lt; 10</code>이 끝난 값인 ⑤번(10)을 고르는 함정이 매우 많습니다."
+          },
+          {
+            id: 25, points: 5,
+            q: "25. 25번 행의 실행 결과로 알맞은 것은? [5점]",
+            opts: ["4", "6", "8", "10", "12"], ans: 4,
+            steps: [
+              "24번 행: <code>b = hap(a, count);</code> 호출 시 현재 변수 값은 <code>a = 6</code>, <code>count = 2</code>입니다.",
+              "28번 행 <code>int hap(int c, int d)</code>로 값이 전달됩니다 → <code>c = 6</code>, <code>d = 2</code>.",
+              "30번 행 <code>c = c + d + 2;</code> → <code>c = 6 + 2 + 2 = <strong>10</strong></code>.",
+              "31번 행 <code>return(c);</code> → 계산된 값 <strong>10</strong>을 호출한 곳(24번 행)으로 반환합니다.",
+              "24번 행에서 <code>b</code>에 <code>10</code>이 대입(기존 값 5를 덮어씀)되므로, 25번 행에서 <strong>10</strong>이 출력됩니다."
+            ],
+            concept: "사용자 정의 함수의 반환값(<code>return</code>)은 함수를 호출한 자리로 되돌아와 변수 <code>b</code>에 저장됩니다. 06번 행의 초기값 <code>b = 5</code>는 덮어쓰기 됩니다.",
+            trap: "22~24번 중 하나라도 틀리면 <code>hap(a, count)</code>의 인자 값이 달라져 연쇄 오답이 납니다. 특히 <code>a=8</code>로 착각하면 <code>8 + 2 + 2 = 12</code>(⑤)를 고르게 되니 24번의 <code>a = 6</code>을 꼭 확인하세요!"
+          }
         ]
       }
     ];
 
     let pastAnswers = {};
+    let openSolutions = {};
+    let openTraces = {};
+    let teacherMode = false;
+
+    function toggleSolution(qId) {
+      openSolutions[qId] = !openSolutions[qId];
+      renderPastQuiz();
+    }
+
+    function toggleTrace(blockId) {
+      openTraces[blockId] = !openTraces[blockId];
+      renderPastQuiz();
+    }
 
     function renderPastQuiz() {
       const container = document.getElementById('pastQuizContainer');
       if (!container) return;
+
       container.innerHTML = pastExamBlocks.map(block => {
+        const showTrace = teacherMode || !!openTraces[block.blockId];
+
         const questionsHtml = block.questions.map(q => {
           const userAns = pastAnswers[q.id];
           const isAnswered = userAns !== undefined;
           const isCorrect = isAnswered && userAns === q.ans;
-          const showSol = teacherMode || isAnswered;
+          const showSol = teacherMode || isAnswered || !!openSolutions[q.id];
 
           let cardClass = "quiz-card bg-[var(--background,#0f172a)]/60 border border-[var(--card-border,#334155)] rounded-xl p-4 space-y-3 transition-all";
           if (isAnswered) cardClass += isCorrect ? " correct" : " incorrect";
 
+          const correctLabel = q.optLabels ? q.optLabels[q.ans - 1] : q.opts[q.ans - 1];
+
           return `
-            <div class="${cardClass}">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-amber-300">${q.q}</span>
-                ${isAnswered ? (isCorrect ? '<span class="text-emerald-400 font-bold shrink-0">⭕ 정답</span>' : '<span class="text-red-400 font-bold shrink-0">❌ 오답</span>') : ''}
+            <div class="${cardClass}" id="q-${q.id}">
+              <div class="flex items-start justify-between gap-2 text-xs">
+                <span class="font-bold text-amber-300 leading-snug">${q.q}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${isAnswered ? (isCorrect
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">⭕ 정답 (+${q.points}점)</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-bold text-[11px]">❌ 오답</span>`) : ''}
+                  ${!teacherMode && !isAnswered ? `
+                    <button onclick="toggleSolution(${q.id})" class="no-print px-2 py-0.5 rounded-md text-[11px] font-medium border border-slate-600 hover:border-blue-400 text-slate-300 hover:text-blue-300 transition">
+                      ${openSolutions[q.id] ? '▲ 풀이 접기' : '📖 풀이 보기'}
+                    </button>
+                  ` : ''}
+                </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+
+              <!-- 5 Options -->
+              <div class="grid ${q.optLabels ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' : 'grid-cols-2 sm:grid-cols-5'} gap-2">
                 ${q.opts.map((opt, idx) => {
                   const num = idx + 1;
                   let btnClass = "text-left text-xs p-2 rounded-lg border transition-all flex items-center gap-1.5 ";
@@ -1350,28 +842,79 @@
                   `;
                 }).join('')}
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700 text-[11px] text-[var(--muted-foreground,#94a3b8)] ${showSol ? '' : 'hidden'}">
-                <strong class="text-emerald-400">💡 정답: ${q.ans}번 (${q.opts[q.ans - 1]})</strong> — ${q.exp}
+
+              <!-- Detailed Explanation Box -->
+              <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs space-y-2.5 ${showSol ? '' : 'hidden'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+                  <span class="font-bold text-emerald-400">💡 정답: ${q.ans}번 (${correctLabel})</span>
+                  <span class="text-[11px] font-mono text-slate-400">배점 ${q.points}점</span>
+                </div>
+
+                <!-- Step-by-step -->
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold text-blue-300">① 단계별 풀이 과정</div>
+                  <ol class="list-decimal pl-4 space-y-1 text-[11.5px] text-slate-200 leading-relaxed">
+                    ${q.steps.map(s => `<li>${s}</li>`).join('')}
+                  </ol>
+                </div>
+
+                <!-- Concept -->
+                <div class="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-[11.5px] text-blue-100 leading-relaxed">
+                  <strong class="text-blue-300">② 핵심 문법 · 원리:</strong> ${q.concept}
+                </div>
+
+                <!-- Common Trap -->
+                <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11.5px] text-amber-100 leading-relaxed">
+                  <strong class="text-amber-300">③ 자주 틀리는 함정:</strong> ${q.trap}
+                </div>
               </div>
             </div>
           `;
         }).join('');
 
         return `
-          <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4 shadow-lg">
-            <h3 class="text-sm font-bold text-blue-300 border-b border-[var(--card-border,#334155)] pb-2">${block.title}</h3>
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-5 space-y-3">
-                <pre class="p-3.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">${block.code}</pre>
-                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
-                  <strong>📌 핵심 분석:</strong> ${block.keyTip}
+          <section id="block-${block.blockId}" class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 space-y-4 shadow-lg scroll-mt-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--card-border,#334155)] pb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-blue-300">${block.title}</h2>
+                <p class="text-[11px] text-[var(--muted-foreground,#94a3b8)] mt-0.5">${block.subtitle}</p>
+              </div>
+              <button onclick="toggleTrace(${block.blockId})" class="no-print self-start sm:self-auto px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--background,#0f172a)] hover:bg-slate-700 border border-slate-600 text-emerald-300 transition">
+                ${showTrace ? '▲ 전체 추적표 & 실행결과 숨기기' : '📊 전체 추적표 & 실행결과 보기'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- Left Sticky Code & Reference Panel -->
+              <div class="lg:col-span-5 lg:sticky lg:top-4 space-y-3">
+                <pre class="p-3.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">${escapeHtml(block.code)}</pre>
+
+                ${block.referenceHtml}
+
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11.5px] text-amber-100 leading-relaxed space-y-1.5">
+                  <div class="font-bold text-amber-300">📌 지문 핵심 출제 포인트</div>
+                  ${block.keyTip}
+                </div>
+
+                <!-- Trace Table & Console Output (Collapsible / Shown in Teacher Mode) -->
+                <div class="space-y-3 ${showTrace ? '' : 'hidden'}">
+                  <div class="p-3 rounded-xl bg-[#0b1120] border border-slate-700 space-y-2 overflow-x-auto">
+                    <div class="text-[11px] font-bold text-blue-300">📊 행별 변수 변화 추적표</div>
+                    ${block.traceHtml}
+                  </div>
+                  <div class="p-3 rounded-xl bg-black border border-slate-700 space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-400">💻 실제 C 컴파일러 실행 결과 (cmd.exe)</div>
+                    <pre class="text-xs font-mono text-slate-100 leading-snug whitespace-pre">${escapeHtml(block.consoleOutput)}</pre>
+                  </div>
                 </div>
               </div>
-              <div class="lg:col-span-7 space-y-3">
+
+              <!-- Right Questions Panel -->
+              <div class="lg:col-span-7 space-y-3.5">
                 ${questionsHtml}
               </div>
             </div>
-          </div>
+          </section>
         `;
       }).join('');
     }
@@ -1383,27 +926,52 @@
     }
 
     function updatePastScore() {
-      let score = 0;
-      let answered = 0;
+      let correctCount = 0;
+      let answeredCount = 0;
+      let earnedPoints = 0;
+
       pastExamBlocks.forEach(b => b.questions.forEach(q => {
         if (pastAnswers[q.id] !== undefined) {
-          answered++;
-          if (pastAnswers[q.id] === q.ans) score++;
+          answeredCount++;
+          if (pastAnswers[q.id] === q.ans) {
+            correctCount++;
+            earnedPoints += q.points;
+          }
         }
       }));
-      document.getElementById('pastScoreDisplay').textContent = `${score} / 25`;
-      document.getElementById('pastBadge').textContent = `${answered}/25`;
+
+      document.getElementById('pastProgressDisplay').textContent = `${answeredCount} / 25`;
+      document.getElementById('pastScoreDisplay').textContent = `${correctCount} / 25`;
+      document.getElementById('pastPointsDisplay').textContent = `${earnedPoints.toFixed(1)} / 100점`;
+    }
+
+    function toggleTeacherMode() {
+      teacherMode = !teacherMode;
+      const text = document.getElementById('teacherText');
+      const icon = document.getElementById('teacherIcon');
+      if (teacherMode) {
+        text.textContent = "학생 풀이 모드 (해설 가리기)";
+        icon.textContent = "✍️";
+      } else {
+        text.textContent = "교사 강의 모드 (전체 해설 공개)";
+        icon.textContent = "🎓";
+      }
+      renderPastQuiz();
     }
 
     function resetPastQuiz() {
       pastAnswers = {};
+      openSolutions = {};
+      openTraces = {};
+      teacherMode = false;
+      document.getElementById('teacherText').textContent = "교사 강의 모드 (전체 해설 공개)";
+      document.getElementById('teacherIcon').textContent = "🎓";
       updatePastScore();
       renderPastQuiz();
     }
 
-    // Initialize
     document.addEventListener('DOMContentLoaded', () => {
-      renderQuiz();
+      updatePastScore();
       renderPastQuiz();
     });
   </script>
