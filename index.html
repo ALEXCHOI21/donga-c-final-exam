@@ -7,6 +7,13 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     html { scroll-behavior: smooth; }
+    html, body, * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; color: black !important; }
@@ -118,6 +125,11 @@
     <footer class="text-center text-[11px] text-[var(--muted-foreground,#94a3b8)] py-4 border-t border-[var(--card-border,#334155)]">
       2025학년도 2학기 1학년 기말고사 프로그래밍 (스마트기계 · 스마트자동화시스템) 기출문제 완벽분석
     </footer>
+  </div>
+
+  <!-- Copy Block Warning Toast -->
+  <div id="copyBlockToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-red-600/95 border border-red-400 text-white text-xs font-bold shadow-2xl pointer-events-none transition-opacity">
+    🚫 무단 복사 및 드래그가 차단되었습니다. (문제지 저작권 보호)
   </div>
 
   <script>
@@ -969,6 +981,55 @@
       updatePastScore();
       renderPastQuiz();
     }
+
+    // Anti-copy & anti-scrape protection
+    let toastTimer = null;
+    function showCopyBlockToast(msg) {
+      const toast = document.getElementById('copyBlockToast');
+      if (!toast) return;
+      if (msg) toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function blockCopyAttempt(e, msg) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.clipboardData) {
+        try { e.clipboardData.setData('text/plain', ''); } catch (_) {}
+      }
+      if (window.getSelection) {
+        try { window.getSelection().removeAllRanges(); } catch (_) {}
+      }
+      showCopyBlockToast(msg || '🚫 무단 복사 및 드래그가 차단되었습니다. (문제지 저작권 보호)');
+      return false;
+    }
+
+    document.addEventListener('copy', e => blockCopyAttempt(e, '🚫 복사가 차단되었습니다. (문제지 저작권 보호)'), true);
+    document.addEventListener('cut', e => blockCopyAttempt(e, '🚫 잘라내기가 차단되었습니다. (문제지 저작권 보호)'), true);
+    document.addEventListener('contextmenu', e => blockCopyAttempt(e, '🚫 우클릭 메뉴가 차단되었습니다.'), true);
+    document.addEventListener('selectstart', e => {
+      e.preventDefault();
+      return false;
+    }, true);
+    document.addEventListener('dragstart', e => {
+      e.preventDefault();
+      return false;
+    }, true);
+
+    document.addEventListener('keydown', e => {
+      const key = (e.key || '').toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      // Block Ctrl/Cmd + C, X, A, U, S
+      if (mod && ['c', 'x', 'a', 'u', 's'].includes(key)) {
+        return blockCopyAttempt(e, '🚫 복사/저장/소스보기 단축키가 차단되었습니다.');
+      }
+      // Block F12 and DevTools shortcuts (Ctrl/Cmd+Shift+I/J/C)
+      if (e.key === 'F12' || (mod && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+        return blockCopyAttempt(e, '🚫 개발자 도구 접근이 차단되었습니다.');
+      }
+    }, true);
 
     document.addEventListener('DOMContentLoaded', () => {
       updatePastScore();
